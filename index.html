@@ -497,65 +497,11 @@ const BRANDS = [
   { name: "Other", code: "+60", color: "#334155" }
 ];
 
-const EXTRA_BRANDS = ["BMW", "Suzuki", "Kawasaki", "Bajaj", "TVS", "Dayun", "Lifan", "Ducati"];
-
 const REGIONS = [
   "Greater Accra", "Ashanti (Kumasi)", "Western (Takoradi)",
   "Northern (Tamale)", "Central (Cape Coast)", "Eastern (Koforidua)",
   "Volta (Ho)", "Bono (Sunyani)"
 ];
-
-const MODELS_BY_BRAND = {
-  Sonlink: ["SL150-3", "SL200GY", "SL125-A", "SL250-X"],
-  Tricycle: ["Aboboyaa Cargo", "Pragya Passenger", "King Cargo 200", "Maxi Loader"],
-  Honda: ["CB500F", "XR150L", "PCX 160", "CRF250L", "Wave 110"],
-  Yamaha: ["MT-07", "XTZ 125", "NMAX 155", "R3", "Crux 110"],
-  Apsonic: ["AP150-19", "AP200GY", "AP125-8", "AP250-C"],
-  Royal: ["Classic 350", "Hunter 350", "Interceptor 650", "Meteor"],
-  Haojue: ["NK150", "DR160", "KA150", "Lucky 110"],
-  Other: ["S1000RR", "G310GS", "GSX-R600", "Z650", "Boxer BM150"]
-};
-
-function buildCatalog() {
-  const items = [];
-  let id = 1;
-
-  BRANDS.forEach((b, bIdx) => {
-    const models = MODELS_BY_BRAND[b.name] || ["Standard 150", "Tourer 250"];
-    for (let i = 0; i < 50; i++) {
-      const model = models[i % models.length];
-      const brandLabel = b.name === "Other" ? EXTRA_BRANDS[i % EXTRA_BRANDS.length] : b.name;
-      const cc = b.name === "Other" && i % 4 === 0 ? 1000 : (b.name === "Honda" || b.name === "Yamaha" ? [150, 250, 500, 650][i % 4] : [125, 150, 200, 250][i % 4]);
-      const basePrice = b.name === "Other" && cc >= 900 ? 145000 : (b.name === "Tricycle" ? 42000 : 12500 + cc * 55 + (i % 7) * 900);
-      const condition = i % 5 === 0 ? "New" : (i % 2 === 0 ? "Foreign Used" : "Ghana Used");
-      const region = REGIONS[(i + bIdx) % REGIONS.length];
-
-      items.push({
-        id: "GHM-" + (1000 + id++),
-        category: "Motorcycles & Scooters",
-        brandTile: b.name,
-        brand: brandLabel,
-        title: `${brandLabel} ${model} ${cc}cc (${2018 + (i % 8)})`,
-        price: Math.round(basePrice / 100) * 100,
-        condition,
-        region,
-        mileage: condition === "New" ? 12 : 4500 + ((i * 1370) % 42000),
-        engine: `${cc}cc`,
-        transmission: cc >= 400 ? "6-Speed Manual" : (model.includes("PCX") || model.includes("NMAX") ? "CVT Auto" : "5-Speed Manual"),
-        phone: "23324" + String(1000000 + ((id * 7919) % 8999999)),
-        seller: ["Kwame Motors", "Accra Bike Hub", "Kumasi Riderz", "Takoradi Auto", "Tema Imports"][i % 5],
-        images: [],
-        status: "Active",
-        isRemote: false,
-        variant: i % 3 === 0 ? "cluster" : "bike",
-        color: b.color,
-        createdAt: Date.now() - id * 3600000
-      });
-    }
-  });
-
-  return items;
-}
 
 const STORAGE_KEY = "ghanamoto_state_v2";
 const defaultState = {
@@ -578,7 +524,6 @@ function loadState() {
 
 let state = loadState();
 let remoteListings = [];
-const baseCatalog = buildCatalog();
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -586,7 +531,7 @@ function saveState() {
 }
 
 function allListings() {
-  return [...remoteListings, ...state.userAds, ...baseCatalog];
+  return [...remoteListings, ...state.userAds];
 }
 
 function parseImageList(raw) {
@@ -748,15 +693,6 @@ function svgArtwork(item) {
   if (images.length) {
     return `<img src="${images[0]}" alt="${item.title}" style="width:100%;height:150px;object-fit:cover;display:block" />`;
   }
-  if (item.variant === "cluster") {
-    return `
-      <svg viewBox="0 0 320 150" width="100%" height="150" style="display:block;background:#0f172a">
-        <circle cx="160" cy="82" r="56" fill="none" stroke="#22c55e" stroke-width="5"/>
-        <text x="160" y="76" text-anchor="middle" fill="#f8fafc" font-size="24" font-weight="800" font-family="monospace">0</text>
-        <text x="160" y="96" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="sans-serif">${item.engine} • ${item.condition}</text>
-        <text x="160" y="136" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="sans-serif">TOTAL ${item.mileage.toLocaleString()} km</text>
-      </svg>`;
-  }
   return `
     <svg viewBox="0 0 320 150" width="100%" height="150" style="display:block;background:#f1f5f9">
       <circle cx="76" cy="108" r="26" fill="none" stroke="#1e293b" stroke-width="7"/>
@@ -866,17 +802,17 @@ function render() {
 
   document.getElementById("resultsTitle").textContent =
     state.brandTile ? `${state.brandTile} in ${state.category}` : `${state.category} in Ghana`;
-  document.getElementById("resultsMeta").textContent = `Showing ${Math.min(list.length, 60)} of ${list.length}`;
+  document.getElementById("resultsMeta").textContent = `Showing ${list.length}`;
 
   const grid = document.getElementById("listingsGrid");
-  const visible = list.slice(0, 60);
 
-  if (!visible.length) {
-    grid.innerHTML = `<div class="card" style="padding:24px;grid-column:1/-1;text-align:center">No listings match those filters.</div>`;
+  if (!list.length) {
+    grid.innerHTML = `<div class="card" style="padding:24px;grid-column:1/-1;text-align:center">No listings yet. Tap <strong>+ POST AD</strong> to upload your first bike.</div>`;
+    updateCounts();
     return;
   }
 
-  grid.innerHTML = visible.map(item => {
+  grid.innerHTML = list.map(item => {
     const isSaved = state.saved.includes(item.id);
     const isComp = state.compare.includes(item.id);
     const badgeClass = item.status === "Sold" ? "badge-sold" : (item.isRemote ? "badge-live" : "");
@@ -1096,8 +1032,8 @@ function openPostAd() {
       <div class="form-grid">
         <div class="field"><label>Category</label><select id="adCat">${CATEGORIES.map(c => `<option>${c}</option>`).join("")}</select></div>
         <div class="field"><label>Brand Tile</label><select id="adBrand">${BRANDS.map(b => `<option>${b.name}</option>`).join("")}</select></div>
-        <div class="field"><label>Title</label><input id="adTitle" required placeholder="e.g. Honda XR150L 2023" /></div>
-        <div class="field"><label>Price (GH₵)</label><input id="adPrice" type="number" required placeholder="28500" /></div>
+        <div class="field"><label>Title</label><input id="adTitle" required placeholder="e.g. Sonlink SL125-B Commuter 125cc" /></div>
+        <div class="field"><label>Price (GH₵)</label><input id="adPrice" type="number" required placeholder="12500" /></div>
         <div class="field"><label>Condition</label><select id="adCond"><option>Foreign Used</option><option>Ghana Used</option><option>New</option></select></div>
         <div class="field"><label>Region</label><select id="adRegion">${REGIONS.map(r => `<option>${r}</option>`).join("")}</select></div>
         <div class="field"><label>Engine</label><input id="adEngine" value="150cc" /></div>
