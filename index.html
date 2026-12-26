@@ -359,6 +359,15 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+    .upload-preview {
+      width: 100%;
+      max-height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -442,6 +451,7 @@
 <script>
 const SUPABASE_URL = "https://axijqioscswnygojbpmn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NFBKF7ritSSSJnRnUuwYHw_t97aMmBR";
+const STORAGE_BUCKET = "listing-photos";
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 let lastDbError = "";
@@ -593,6 +603,41 @@ async function restRequest(path, options = {}) {
   return json;
 }
 
+async function uploadPhotoToSupabase(file) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+  const filePath = `ads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const uploadRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${filePath}`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": file.type || "image/jpeg",
+      "x-upsert": "true"
+    },
+    body: file
+  });
+
+  if (!uploadRes.ok) {
+    const errText = await uploadRes.text();
+    throw new Error(`Photo upload failed: ${errText}`);
+  }
+
+  return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${filePath}`;
+}
+
+function previewSelectedPhoto(input) {
+  const preview = document.getElementById("adPhotoPreview");
+  const file = input.files && input.files[0];
+  if (!file) {
+    preview.style.display = "none";
+    preview.src = "";
+    return;
+  }
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+}
+
 async function loadRemoteListings() {
   const badge = document.getElementById("dbStatus");
   try {
@@ -629,6 +674,7 @@ function showDbDiag() {
   openModal(`
     <div class="modal-head"><h2>Supabase Status</h2><button class="close-x" onclick="closeModal()">✕</button></div>
     <p class="meta">Project: ${SUPABASE_URL}</p>
+    <p class="meta">Bucket: ${STORAGE_BUCKET}</p>
     <p class="meta">Remote rows loaded: ${remoteListings.length}</p>
     ${lastDbError ? `<div class="safety-box"><strong>Error:</strong> ${lastDbError}</div>` : `<p>Connected cleanly.</p>`}
     <div style="margin-top:12px;display:flex;gap:8px">
@@ -972,8 +1018,10 @@ function openPostAd() {
         <div class="field"><label>Engine</label><input id="adEngine" value="150cc" /></div>
         <div class="field"><label>Mileage (km)</label><input id="adKm" type="number" value="1200" /></div>
         <div class="field"><label>WhatsApp (233...)</label><input id="adPhone" value="233240000000" required /></div>
-        <div class="field"><label>Image URL (optional)</label><input id="adImage" type="url" placeholder="https://..." /></div>
+        <div class="field"><label>Upload Photo from Phone</label><input id="adPhotoFile" type="file" accept="image/*" onchange="previewSelectedPhoto(this)" /></div>
       </div>
+      <img id="adPhotoPreview" class="upload-preview" alt="Selected photo preview" />
+      <div class="field" style="margin-top:8px"><label>Or paste Image URL (optional)</label><input id="adImage" type="url" placeholder="https://..." /></div>
       <button class="btn btn-accent" type="submit" id="publishBtn">Publish Ad</button>
     </form>
   `);
@@ -984,6 +1032,22 @@ async function createAd(e) {
   const btn = document.getElementById("publishBtn");
   btn.disabled = true;
   btn.textContent = "Publishing...";
+
+  let uploadedUrl = document.getElementById("adImage").value.trim() || null;
+  const fileInput = document.getElementById("adPhotoFile");
+  const photoFile = fileInput && fileInput.files && fileInput.files[0];
+
+  if (photoFile) {
+    try {
+      btn.textContent = "Uploading photo...";
+      uploadedUrl = await uploadPhotoToSupabase(photoFile);
+    } catch (uploadErr) {
+      alert(`Photo upload error: ${uploadErr.message}`);
+      btn.disabled = false;
+      btn.textContent = "Publish Ad";
+      return;
+    }
+  }
 
   const brandTile = document.getElementById("adBrand").value;
   const payload = {
@@ -999,11 +1063,12 @@ async function createAd(e) {
     transmission: "Manual",
     phone: document.getElementById("adPhone").value.trim(),
     seller: "GhanaMoto Seller",
-    image_url: document.getElementById("adImage").value.trim() || null,
+    image_url: uploadedUrl,
     status: "Active"
   };
 
   try {
+    btn.textContent = "Saving ad...";
     const inserted = await restRequest("listings", {
       method: "POST",
       headers: { Prefer: "return=representation" },
