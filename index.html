@@ -3,659 +3,1233 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GhanaMoto — Motorcycles & Scooters</title>
+  <title>GhanaMoto — Motorcycles, Scooters & Vehicles in Ghana</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --green: #0b7a4b;
-      --orange: #f59e0b;
-      --bg: #f3f5f4;
+      --brand: #149777;
+      --brand-dark: #0f765d;
+      --brand-light: #e6f6f2;
+      --accent: #f59e0b;
+      --bg: #f4f6f7;
       --card: #ffffff;
       --text: #111827;
       --muted: #6b7280;
       --border: #e5e7eb;
+      --danger: #dc2626;
+      --radius: 12px;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
+      padding-bottom: 84px;
     }
+
     header {
-      background: var(--green);
-      color: #fff;
-      padding: 14px 16px;
       position: sticky;
       top: 0;
-      z-index: 20;
-    }
-    .brand { font-weight: 800; font-size: 1.15rem; margin-bottom: 10px; }
-    .search {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: none;
-      font-size: 0.95rem;
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 12px 16px;
-      background: var(--green);
-    }
-    .pill {
-      background: rgba(255,255,255,0.16);
+      z-index: 30;
+      background: var(--brand);
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.28);
-      padding: 8px 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .topbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .logo-badge {
+      background: var(--accent);
+      color: #111827;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+    .db-status {
+      font-size: 0.7rem;
+      background: rgba(255,255,255,0.18);
+      padding: 2px 8px;
       border-radius: 999px;
+      font-weight: 600;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .search-wrap {
+      flex: 1 1 240px;
+      display: flex;
+      background: #fff;
+      border-radius: 999px;
+      padding: 4px 6px 4px 14px;
+      align-items: center;
+    }
+    .search-wrap input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: transparent;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; }
+    .btn-accent { background: var(--accent); color: #111827; font-weight: 800; }
+    .btn-brand { background: var(--brand); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 14px; }
+
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
       font-size: 0.85rem;
       font-weight: 600;
+      white-space: nowrap;
       cursor: pointer;
     }
-    .pill.active { background: #fff; color: var(--green); }
-    .cta {
-      background: var(--orange);
-      color: #111827;
-      border: none;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-weight: 800;
-      cursor: pointer;
+    .cat-pill.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 8px 0 12px;
+      flex-wrap: wrap;
     }
-    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
-    .grid {
+    .crumb {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .brand-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      background: #fff;
+      padding: 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) {
+      .brand-grid { gap: 8px; padding: 8px; }
+    }
+    .brand-tile {
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 10px 6px;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .brand-tile:hover { background: var(--brand-light); }
+    .brand-tile.active { border-color: var(--brand); background: var(--brand-light); }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.72rem;
+      color: var(--brand-dark);
+      margin-bottom: 6px;
+    }
+    .brand-name { font-size: 0.8rem; font-weight: 700; line-height: 1.15; }
+    .brand-count { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      align-items: center;
+    }
+    .chip {
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip.selected { background: var(--brand-light); border-color: var(--brand); color: var(--brand-dark); }
+    select.chip { outline: none; }
+
+    .results-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 12px;
+      flex-wrap: wrap;
+    }
+    .results-bar h1 { font-size: 1.05rem; margin: 0; }
+
+    .listings {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
     }
     .card {
       background: var(--card);
-      border-radius: 14px;
-      overflow: hidden;
       border: 1px solid var(--border);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    .media {
-      position: relative;
-      height: 200px;
-      background: #0f172a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      border-radius: var(--radius);
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.15s;
     }
-    .media.editable { cursor: pointer; outline: 2px dashed var(--orange); outline-offset: -4px; }
-    .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .placeholder {
-      color: #e5e7eb;
-      text-align: center;
-      padding: 16px;
-      font-size: 0.9rem;
-    }
-    .badge {
+    .card:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+    .card-media { position: relative; background: #eef2f3; cursor: pointer; }
+    .badge-tag {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(15,23,42,0.85);
+      top: 8px;
+      left: 8px;
+      background: rgba(17,24,39,0.82);
       color: #fff;
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 6px;
     }
-    .edit-tag {
+    .badge-sold { background: var(--danger); }
+    .badge-live { background: var(--brand-dark); }
+    .photo-count-pill {
       position: absolute;
-      bottom: 10px;
-      left: 10px;
-      background: var(--orange);
-      color: #111827;
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 6px;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(17,24,39,0.78);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
     }
     .save-btn {
       position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 36px;
-      height: 36px;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
       border-radius: 999px;
       border: none;
-      background: #fff;
-      color: var(--green);
-      font-size: 1.1rem;
-      font-weight: 800;
+      background: rgba(255,255,255,0.92);
       cursor: pointer;
+      font-size: 1rem;
     }
-    .card-body { padding: 14px; }
-    .price { color: var(--green); font-size: 1.25rem; font-weight: 800; margin-bottom: 4px; }
-    .title { font-weight: 700; margin-bottom: 4px; }
-    .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn {
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-weight: 700;
-      cursor: pointer;
+    .card-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .price { font-size: 1.05rem; font-weight: 800; color: var(--brand-dark); }
+    .title { font-size: 0.9rem; font-weight: 700; line-height: 1.25; cursor: pointer; }
+    .meta { font-size: 0.78rem; color: var(--muted); }
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
     }
-    .modal-backdrop {
+    .card-actions .btn { flex: 1; justify-content: center; padding: 6px 8px; font-size: 0.78rem; }
+
+    .compare-dock {
       position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      width: 100%;
-      max-width: 520px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .row { margin-bottom: 12px; }
-    label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
-    input, select {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-    }
-    .preview-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .thumb-wrap {
-      position: relative;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      aspect-ratio: 4/3;
-      cursor: pointer;
-    }
-    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    .remove-btn {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      border: none;
-      background: rgba(0,0,0,0.75);
-      color: #fff;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-    .gallery-main { width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; }
-    .gallery-thumbs { display: flex; gap: 8px; overflow-x: auto; margin-top: 8px; }
-    .gallery-thumbs img {
-      width: 68px;
-      height: 52px;
-      object-fit: cover;
-      border-radius: 6px;
-      cursor: pointer;
-      border: 2px solid transparent;
-    }
-    .gallery-thumbs img.active { border-color: var(--green); }
-    .toast {
-      position: fixed;
-      bottom: 18px;
       left: 50%;
+      bottom: 14px;
       transform: translateX(-50%);
       background: #111827;
       color: #fff;
       padding: 10px 16px;
       border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      z-index: 100;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      z-index: 40;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
     }
-    .toast.show { opacity: 1; }
+    .compare-dock.show { display: flex; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17,24,39,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h2 { margin: 0; font-size: 1.15rem; }
+    .close-x { background: #f3f4f6; border: none; width: 34px; height: 34px; border-radius: 999px; font-size: 1.1rem; cursor: pointer; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 0.8rem; font-weight: 700; color: #374151; }
+    .field input, .field select, .field textarea {
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .compare-table th, .compare-table td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    .safety-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      margin-top: 12px;
+    }
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .preview-strip, .gallery-thumbs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-top: 8px;
+      padding-bottom: 4px;
+    }
+    .preview-thumb, .gallery-thumb {
+      width: 78px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      flex: 0 0 auto;
+      cursor: pointer;
+    }
+    .gallery-thumb.active { border-color: var(--brand); }
+    .gallery-hero {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+      background: #eef2f3;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">GhanaMoto</div>
-    <input id="searchInput" class="search" placeholder="Search in Motorcycles, Cars, Parts..." />
-    <div class="toolbar">
-      <button class="pill" data-tab="saved" onclick="setTab('saved')">Saved (<span id="savedCount">0</span>)</button>
-      <button class="pill" data-tab="offers" onclick="setTab('offers')">Offers (0)</button>
-      <button class="pill" data-tab="mine" onclick="setTab('mine')">My Ads (<span id="mineCount">0</span>)</button>
-      <button id="editModeBtn" class="pill" onclick="toggleEditPhotoMode()">Replace Photo: OFF</button>
-      <button class="cta" onclick="openPostModal()">+ POST AD</button>
+
+<header>
+  <div class="topbar">
+    <div class="logo" onclick="resetHome()">
+      <span>GhanaMoto</span>
+      <span class="logo-badge">GH</span>
+      <span class="db-status" id="dbStatus" onclick="event.stopPropagation();showDbDiag()">Connecting...</span>
     </div>
-  </header>
-
-  <main class="container">
-    <div id="listingsGrid" class="grid"></div>
-  </main>
-
-  <!-- Hidden file inputs for multi-upload and direct tap-to-replace -->
-  <input id="photoInput" type="file" accept="image/*" multiple hidden />
-  <input id="replaceDraftInput" type="file" accept="image/*" hidden />
-  <input id="cardReplaceInput" type="file" accept="image/*" hidden />
-
-  <!-- Post Ad Modal -->
-  <div id="postModal" class="modal-backdrop" onclick="backdropClose(event, 'postModal')">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="margin:0;">Post Your Ad (Live DB)</h3>
-        <button class="btn" onclick="closeModal('postModal')">✕</button>
-      </div>
-      <form id="postForm" onsubmit="submitAd(event)">
-        <div class="row">
-          <label>Title</label>
-          <input id="titleInput" required placeholder="e.g. Sonlink Naked Street Bike 150cc" />
-        </div>
-        <div class="row">
-          <label>Price (GH₵)</label>
-          <input id="priceInput" type="number" required placeholder="23500" />
-        </div>
-        <div class="row">
-          <label>Condition</label>
-          <select id="conditionInput">
-            <option>New</option>
-            <option selected>Foreign Used</option>
-            <option>Ghana Used</option>
-          </select>
-        </div>
-        <div class="row">
-          <label>Region</label>
-          <select id="regionInput">
-            <option selected>Greater Accra</option>
-            <option>Ashanti (Kumasi)</option>
-            <option>Western</option>
-            <option>Eastern</option>
-            <option>Central</option>
-            <option>Northern</option>
-          </select>
-        </div>
-        <div class="row">
-          <label>Engine</label>
-          <input id="engineInput" value="150cc" />
-        </div>
-        <div class="row">
-          <label>Mileage (km)</label>
-          <input id="mileageInput" type="number" value="1200" />
-        </div>
-        <div class="row">
-          <label>WhatsApp (233...)</label>
-          <input id="whatsappInput" value="233240000000" />
-        </div>
-        <div class="row">
-          <label>Photos (up to 6 — tap any preview to replace)</label>
-          <button type="button" class="btn" onclick="document.getElementById('photoInput').click()">Choose Photos</button>
-          <div id="draftPreviewStrip" class="preview-strip"></div>
-        </div>
-        <div class="row">
-          <label>Or paste Image URLs (optional, comma-separated)</label>
-          <input id="manualUrlsInput" placeholder="https://..." />
-        </div>
-        <button id="publishBtn" class="cta" style="width:100%;" type="submit">Publish Ad</button>
-      </form>
+    <div class="search-wrap">
+      <input id="searchInput" type="search" placeholder="Search in Motorcycles, Cars, Parts..." oninput="render()" />
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost" onclick="openDrawer('saved')">Saved (<span id="savedCount">0</span>)</button>
+      <button class="btn btn-ghost" onclick="openDrawer('offers')">Offers (<span id="offersCount">0</span>)</button>
+      <button class="btn btn-ghost" onclick="openDrawer('myads')">My Ads (<span id="myAdsCount">0</span>)</button>
+      <button class="btn btn-accent" onclick="openPostAd()">+ POST AD</button>
     </div>
   </div>
+</header>
 
-  <!-- Details & Gallery Modal -->
-  <div id="detailsModal" class="modal-backdrop" onclick="backdropClose(event, 'detailsModal')">
-    <div class="modal" id="detailsContent"></div>
+<main>
+  <div class="cat-bar" id="catBar"></div>
+  <div class="breadcrumb" id="breadcrumb"></div>
+  <section class="brand-grid" id="brandGrid" aria-label="Motorcycle Brands"></section>
+
+  <div class="filters">
+    <select id="regionFilter" class="chip" onchange="render()">
+      <option value="">All Ghana</option>
+      <option>Greater Accra</option>
+      <option>Ashanti (Kumasi)</option>
+      <option>Western (Takoradi)</option>
+      <option>Northern (Tamale)</option>
+      <option>Central (Cape Coast)</option>
+      <option>Eastern (Koforidua)</option>
+      <option>Volta (Ho)</option>
+      <option>Bono (Sunyani)</option>
+    </select>
+    <select id="priceFilter" class="chip" onchange="render()">
+      <option value="">Price, GH₵</option>
+      <option value="0-15000">Under GH₵ 15,000</option>
+      <option value="15000-35000">GH₵ 15,000 – 35,000</option>
+      <option value="35000-80000">GH₵ 35,000 – 80,000</option>
+      <option value="80000-99999999">GH₵ 80,000+</option>
+    </select>
+    <div id="activeBrandChip"></div>
+    <select id="conditionFilter" class="chip" onchange="render()">
+      <option value="">Condition</option>
+      <option value="Foreign Used">Foreign Used</option>
+      <option value="Ghana Used">Ghana Used</option>
+      <option value="New">New</option>
+    </select>
+    <select id="sortFilter" class="chip" onchange="render()">
+      <option value="recommended">Recommended</option>
+      <option value="price-asc">Price: Low to High</option>
+      <option value="price-desc">Price: High to Low</option>
+      <option value="newest">Newest First</option>
+    </select>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div class="results-bar">
+    <h1 id="resultsTitle">Motorcycles & Scooters in Ghana</h1>
+    <span id="resultsMeta" class="meta"></span>
+  </div>
 
-  <script>
-    const SUPABASE_URL = "https://axijqioscswnygojbpmn.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const BUCKET = "listing-photos";
-    const MAX_PHOTOS = 6;
+  <div class="listings" id="listingsGrid"></div>
+</main>
 
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+<div class="compare-dock" id="compareDock">
+  <span>Compare (<strong id="compareCount">0</strong>/3)</span>
+  <button class="btn btn-accent" onclick="openCompare()">Compare Now</button>
+  <button class="btn btn-ghost" onclick="clearCompare()">Clear</button>
+</div>
 
-    let listings = [];
-    let activeTab = "all";
-    let editPhotoMode = false;
-    let draftFiles = [];
-    let replaceDraftIndex = null;
-    let activeReplaceListingId = null;
+<div class="overlay" id="overlay" onclick="if(event.target===this) closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
 
-    const savedIds = new Set(JSON.parse(localStorage.getItem("gm_saved") || "[]"));
-    const myAdIds = new Set(JSON.parse(localStorage.getItem("gm_mine") || "[]"));
+<script>
+const SUPABASE_URL = "https://axijqioscswnygojbpmn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_NFBKF7ritSSSJnRnUuwYHw_t97aMmBR";
+const STORAGE_BUCKET = "listing-photos";
+const MAX_PHOTOS = 6;
+const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
-    }
+let lastDbError = "";
 
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-    function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+const CATEGORIES = ["Motorcycles & Scooters", "Cars", "Trucks, Vans & Tricycles", "Spare Parts"];
 
-    function toggleEditPhotoMode() {
-      editPhotoMode = !editPhotoMode;
-      const btn = document.getElementById("editModeBtn");
-      btn.textContent = `Replace Photo: ${editPhotoMode ? "ON" : "OFF"}`;
-      btn.classList.toggle("active", editPhotoMode);
-      showToast(editPhotoMode ? "Tap any card image or empty slot to replace" : "Replace Photo mode OFF");
-      renderListings();
-    }
+const BRANDS = [
+  { name: "Sonlink", code: "SL", color: "#0f766e" },
+  { name: "Tricycle", code: "3W", color: "#b45309" },
+  { name: "Honda", code: "H", color: "#dc2626" },
+  { name: "Yamaha", code: "Y", color: "#1d4ed8" },
+  { name: "Apsonic", code: "AP", color: "#15803d" },
+  { name: "Royal", code: "RY", color: "#7e22ce" },
+  { name: "Haojue", code: "HJ", color: "#be123c" },
+  { name: "Other", code: "+60", color: "#334155" }
+];
 
-    function setTab(tab) {
-      activeTab = activeTab === tab ? "all" : tab;
-      document.querySelectorAll(".pill[data-tab]").forEach((p) => {
-        p.classList.toggle("active", p.dataset.tab === activeTab);
+const EXTRA_BRANDS = ["BMW", "Suzuki", "Kawasaki", "Bajaj", "TVS", "Dayun", "Lifan", "Ducati"];
+
+const REGIONS = [
+  "Greater Accra", "Ashanti (Kumasi)", "Western (Takoradi)",
+  "Northern (Tamale)", "Central (Cape Coast)", "Eastern (Koforidua)",
+  "Volta (Ho)", "Bono (Sunyani)"
+];
+
+const MODELS_BY_BRAND = {
+  Sonlink: ["SL150-3", "SL200GY", "SL125-A", "SL250-X"],
+  Tricycle: ["Aboboyaa Cargo", "Pragya Passenger", "King Cargo 200", "Maxi Loader"],
+  Honda: ["CB500F", "XR150L", "PCX 160", "CRF250L", "Wave 110"],
+  Yamaha: ["MT-07", "XTZ 125", "NMAX 155", "R3", "Crux 110"],
+  Apsonic: ["AP150-19", "AP200GY", "AP125-8", "AP250-C"],
+  Royal: ["Classic 350", "Hunter 350", "Interceptor 650", "Meteor"],
+  Haojue: ["NK150", "DR160", "KA150", "Lucky 110"],
+  Other: ["S1000RR", "G310GS", "GSX-R600", "Z650", "Boxer BM150"]
+};
+
+function buildCatalog() {
+  const items = [];
+  let id = 1;
+
+  BRANDS.forEach((b, bIdx) => {
+    const models = MODELS_BY_BRAND[b.name] || ["Standard 150", "Tourer 250"];
+    for (let i = 0; i < 50; i++) {
+      const model = models[i % models.length];
+      const brandLabel = b.name === "Other" ? EXTRA_BRANDS[i % EXTRA_BRANDS.length] : b.name;
+      const cc = b.name === "Other" && i % 4 === 0 ? 1000 : (b.name === "Honda" || b.name === "Yamaha" ? [150, 250, 500, 650][i % 4] : [125, 150, 200, 250][i % 4]);
+      const basePrice = b.name === "Other" && cc >= 900 ? 145000 : (b.name === "Tricycle" ? 42000 : 12500 + cc * 55 + (i % 7) * 900);
+      const condition = i % 5 === 0 ? "New" : (i % 2 === 0 ? "Foreign Used" : "Ghana Used");
+      const region = REGIONS[(i + bIdx) % REGIONS.length];
+
+      items.push({
+        id: "GHM-" + (1000 + id++),
+        category: "Motorcycles & Scooters",
+        brandTile: b.name,
+        brand: brandLabel,
+        title: `${brandLabel} ${model} ${cc}cc (${2018 + (i % 8)})`,
+        price: Math.round(basePrice / 100) * 100,
+        condition,
+        region,
+        mileage: condition === "New" ? 12 : 4500 + ((i * 1370) % 42000),
+        engine: `${cc}cc`,
+        transmission: cc >= 400 ? "6-Speed Manual" : (model.includes("PCX") || model.includes("NMAX") ? "CVT Auto" : "5-Speed Manual"),
+        phone: "23324" + String(1000000 + ((id * 7919) % 8999999)),
+        seller: ["Kwame Motors", "Accra Bike Hub", "Kumasi Riderz", "Takoradi Auto", "Tema Imports"][i % 5],
+        images: [],
+        status: "Active",
+        isRemote: false,
+        variant: i % 3 === 0 ? "cluster" : "bike",
+        color: b.color,
+        createdAt: Date.now() - id * 3600000
       });
-      renderListings();
     }
+  });
 
-    function parseImages(listing) {
-      if (Array.isArray(listing.images) && listing.images.length) return listing.images;
-      if (typeof listing.image_url === "string" && listing.image_url.trim()) {
-        if (listing.image_url.trim().startsWith("[")) {
-          try {
-            const arr = JSON.parse(listing.image_url);
-            if (Array.isArray(arr)) return arr.filter(Boolean);
-          } catch (_) {}
-        }
-        return listing.image_url.split(",").map((s) => s.trim()).filter(Boolean);
-      }
-      return [];
+  return items;
+}
+
+const STORAGE_KEY = "ghanamoto_state_v2";
+const defaultState = {
+  category: "Motorcycles & Scooters",
+  brandTile: "",
+  saved: [],
+  compare: [],
+  offers: [],
+  reports: [],
+  userAds: []
+};
+
+function loadState() {
+  try {
+    return { ...defaultState, ...(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}) };
+  } catch {
+    return { ...defaultState };
+  }
+}
+
+let state = loadState();
+let remoteListings = [];
+const baseCatalog = buildCatalog();
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateCounts();
+}
+
+function allListings() {
+  return [...remoteListings, ...state.userAds, ...baseCatalog];
+}
+
+function parseImageList(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw.filter(Boolean);
+  const trimmed = String(raw).trim();
+  if (trimmed.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      return Array.isArray(parsed) ? parsed.filter(Boolean) : [trimmed];
+    } catch {
+      return [trimmed];
     }
+  }
+  return [trimmed];
+}
 
-    async function loadListings() {
-      const { data, error } = await supabaseClient
+function mapRemoteRow(row) {
+  const images = parseImageList(row.image_url);
+  return {
+    id: row.id,
+    category: row.category || "Motorcycles & Scooters",
+    brandTile: row.brand_tile || "Other",
+    brand: row.brand || row.brand_tile || "Import",
+    title: row.title,
+    price: Number(row.price) || 0,
+    condition: row.condition || "Foreign Used",
+    region: row.region || "Greater Accra",
+    engine: row.engine || "150cc",
+    mileage: Number(row.mileage) || 0,
+    transmission: row.transmission || "Manual",
+    phone: row.phone || "233240000000",
+    seller: row.seller || "GhanaMoto Seller",
+    images,
+    imageUrl: images[0] || "",
+    status: row.status || "Active",
+    isRemote: true,
+    variant: "bike",
+    color: "#149777",
+    createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now()
+  };
+}
+
+async function restRequest(path, options = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+  const text = await res.text();
+  let json = null;
+  try { json = text ? JSON.parse(text) : null; } catch {}
+  if (!res.ok) {
+    throw new Error((json && (json.message || json.error_description || json.hint)) || text || `HTTP ${res.status}`);
+  }
+  return json;
+}
+
+async function uploadPhotoToSupabase(file) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+  const filePath = `ads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const uploadRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${filePath}`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": file.type || "image/jpeg",
+      "x-upsert": "true"
+    },
+    body: file
+  });
+
+  if (!uploadRes.ok) {
+    const errText = await uploadRes.text();
+    throw new Error(`Photo upload failed: ${errText}`);
+  }
+
+  return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${filePath}`;
+}
+
+function previewSelectedPhotos(input) {
+  const strip = document.getElementById("adPhotoPreviewStrip");
+  const info = document.getElementById("adPhotoInfo");
+  const files = Array.from(input.files || []);
+
+  if (!files.length) {
+    strip.innerHTML = "";
+    info.textContent = `Select up to ${MAX_PHOTOS} photos from your phone.`;
+    return;
+  }
+
+  const chosen = files.slice(0, MAX_PHOTOS);
+  info.textContent = files.length > MAX_PHOTOS
+    ? `Showing first ${MAX_PHOTOS} of ${files.length} selected photos.`
+    : `${chosen.length} photo${chosen.length > 1 ? "s" : ""} selected.`;
+
+  strip.innerHTML = chosen.map(file =>
+    `<img class="preview-thumb" src="${URL.createObjectURL(file)}" alt="${file.name}" />`
+  ).join("");
+}
+
+async function loadRemoteListings() {
+  const badge = document.getElementById("dbStatus");
+  try {
+    let rows = null;
+    if (db) {
+      const { data, error } = await db
         .from("listings")
         .select("*")
         .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error(error);
-        showToast("Failed to load listings");
-        return;
-      }
-      listings = data || [];
-      updateCounts();
-      renderListings();
+      if (error) throw error;
+      rows = data || [];
+    } else {
+      rows = await restRequest("listings?select=*&order=created_at.desc");
     }
 
-    function updateCounts() {
-      document.getElementById("savedCount").textContent = savedIds.size;
-      document.getElementById("mineCount").textContent = myAdIds.size;
+    remoteListings = rows.map(mapRemoteRow);
+    lastDbError = "";
+    badge.textContent = `Live DB (${remoteListings.length})`;
+  } catch (err) {
+    try {
+      const rows = await restRequest("listings?select=*&order=created_at.desc");
+      remoteListings = (rows || []).map(mapRemoteRow);
+      lastDbError = "";
+      badge.textContent = `Live DB (${remoteListings.length})`;
+    } catch (restErr) {
+      lastDbError = restErr.message || err.message || "Connection failed";
+      badge.textContent = `Err: ${lastDbError}`;
     }
+  }
+  render();
+}
 
-    function renderListings() {
-      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const filtered = listings.filter((item) => {
-        if (activeTab === "saved" && !savedIds.has(String(item.id))) return false;
-        if (activeTab === "mine" && !myAdIds.has(String(item.id))) return false;
-        if (!q) return true;
-        return [item.title, item.region, item.engine, item.condition]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase()
-          .includes(q);
-      });
+function showDbDiag() {
+  openModal(`
+    <div class="modal-head"><h2>Supabase Status</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+    <p class="meta">Project: ${SUPABASE_URL}</p>
+    <p class="meta">Bucket: ${STORAGE_BUCKET}</p>
+    <p class="meta">Remote rows loaded: ${remoteListings.length}</p>
+    ${lastDbError ? `<div class="safety-box"><strong>Error:</strong> ${lastDbError}</div>` : `<p>Connected cleanly.</p>`}
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn btn-brand" onclick="closeModal();loadRemoteListings()">Retry Connection</button>
+    </div>
+  `);
+}
 
-      const grid = document.getElementById("listingsGrid");
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="card" style="padding:20px;grid-column:1/-1;">No listings match this view.</div>`;
-        return;
-      }
+function getItemImages(item) {
+  if (Array.isArray(item.images) && item.images.length) return item.images;
+  return item.imageUrl ? [item.imageUrl] : [];
+}
 
-      grid.innerHTML = filtered.map((item) => {
-        const imgs = parseImages(item);
-        const firstImg = imgs[0];
-        const isSaved = savedIds.has(String(item.id));
-        const mediaHtml = firstImg
-          ? `<img src="${firstImg}" alt="${item.title || "Motorcycle"}" />`
-          : `<div class="placeholder">${editPhotoMode ? "Tap empty space to add photo" : "No photo yet"}</div>`;
+function svgArtwork(item) {
+  const images = getItemImages(item);
+  if (images.length) {
+    return `<img src="${images[0]}" alt="${item.title}" style="width:100%;height:150px;object-fit:cover;display:block" />`;
+  }
+  if (item.variant === "cluster") {
+    return `
+      <svg viewBox="0 0 320 150" width="100%" height="150" style="display:block;background:#0f172a">
+        <circle cx="160" cy="82" r="56" fill="none" stroke="#22c55e" stroke-width="5"/>
+        <text x="160" y="76" text-anchor="middle" fill="#f8fafc" font-size="24" font-weight="800" font-family="monospace">0</text>
+        <text x="160" y="96" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="sans-serif">${item.engine} • ${item.condition}</text>
+        <text x="160" y="136" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="sans-serif">TOTAL ${item.mileage.toLocaleString()} km</text>
+      </svg>`;
+  }
+  return `
+    <svg viewBox="0 0 320 150" width="100%" height="150" style="display:block;background:#f1f5f9">
+      <circle cx="76" cy="108" r="26" fill="none" stroke="#1e293b" stroke-width="7"/>
+      <circle cx="244" cy="108" r="26" fill="none" stroke="#1e293b" stroke-width="7"/>
+      <path d="M76 108 L135 66 L195 66 L244 108 M135 66 L160 108 L195 66 M120 62 L152 54 L208 60" fill="none" stroke="${item.color || '#149777'}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="16" y="24" fill="#0f172a" font-size="12" font-weight="700" font-family="sans-serif">${item.brand}</text>
+    </svg>`;
+}
 
-        return `
-          <article class="card">
-            <div class="media ${editPhotoMode ? "editable" : ""}" onclick="onCardMediaTap(event, '${item.id}')">
-              <span class="badge">${item.condition || "Listed"}</span>
-              <button class="save-btn" onclick="toggleSave(event, '${item.id}')">${isSaved ? "♥" : "♡"}</button>
-              ${mediaHtml}
-              ${editPhotoMode ? `<span class="edit-tag">Tap to Replace</span>` : ""}
-            </div>
-            <div class="card-body">
-              <div class="price">GH₵ ${Number(item.price || 0).toLocaleString()}</div>
-              <div class="title">${item.title || "Untitled Motorcycle"}</div>
-              <div class="meta">${item.region || "Ghana"} • ${Number(item.mileage || 0).toLocaleString()} km</div>
-              <div class="actions">
-                <button class="btn" onclick="openDetails('${item.id}')">Details</button>
-                <button class="btn" onclick="shareListing('${item.id}')">Share</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
+function resetHome() {
+  state.category = "Motorcycles & Scooters";
+  state.brandTile = "";
+  document.getElementById("searchInput").value = "";
+  document.getElementById("regionFilter").value = "";
+  document.getElementById("priceFilter").value = "";
+  document.getElementById("conditionFilter").value = "";
+  document.getElementById("sortFilter").value = "recommended";
+  saveState();
+  render();
+}
 
-    function toggleSave(e, id) {
-      e.stopPropagation();
-      const key = String(id);
-      if (savedIds.has(key)) savedIds.delete(key);
-      else savedIds.add(key);
-      localStorage.setItem("gm_saved", JSON.stringify([...savedIds]));
-      updateCounts();
-      renderListings();
-    }
+function renderCategories() {
+  document.getElementById("catBar").innerHTML = CATEGORIES.map(c => `
+    <button class="cat-pill ${state.category === c ? "active" : ""}" onclick="setCategory('${c.replace(/'/g, "\\'")}')">${c}</button>
+  `).join("");
+}
 
-    function onCardMediaTap(event, listingId) {
-      if (!editPhotoMode) return;
-      if (event.target.closest(".save-btn")) return;
-      event.stopPropagation();
-      activeReplaceListingId = listingId;
-      const input = document.getElementById("cardReplaceInput");
-      input.value = "";
-      input.click();
-    }
+function setCategory(cat) {
+  state.category = cat;
+  state.brandTile = "";
+  saveState();
+  render();
+}
 
-    document.getElementById("cardReplaceInput").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      const listingId = activeReplaceListingId;
-      if (!file || !listingId) return;
+function renderBrands() {
+  const grid = document.getElementById("brandGrid");
+  const showBrands = state.category === "Motorcycles & Scooters";
+  grid.style.display = showBrands ? "grid" : "none";
+  if (!showBrands) return;
 
-      showToast("Uploading replacement photo...");
-      const path = `listings/${listingId}/${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
-      const { error: upErr } = await supabaseClient.storage
-        .from(BUCKET)
-        .upload(path, file, { upsert: true });
+  const catalog = allListings();
+  grid.innerHTML = BRANDS.map(b => {
+    const count = catalog.filter(x => x.category === "Motorcycles & Scooters" && x.brandTile === b.name).length;
+    return `
+      <div class="brand-tile ${state.brandTile === b.name ? "active" : ""}" onclick="toggleBrand('${b.name}')">
+        <div class="brand-mark" style="color:${b.color}">${b.code}</div>
+        <div class="brand-name">${b.name}</div>
+        <div class="brand-count">${count} ads</div>
+      </div>`;
+  }).join("");
+}
 
-      if (upErr) {
-        console.error(upErr);
-        showToast("Upload failed");
-        return;
-      }
+function toggleBrand(name) {
+  state.brandTile = state.brandTile === name ? "" : name;
+  saveState();
+  render();
+}
 
-      const { data: pub } = supabaseClient.storage.from(BUCKET).getPublicUrl(path);
-      const existing = listings.find((x) => String(x.id) === String(listingId));
-      const currentImgs = existing ? parseImages(existing) : [];
-      const nextImgs = [pub.publicUrl, ...currentImgs.slice(1)].slice(0, MAX_PHOTOS);
+function renderBreadcrumb(filteredCount) {
+  document.getElementById("breadcrumb").innerHTML = `
+    <span class="crumb" onclick="resetHome()">GhanaMoto</span>
+    <span>/</span>
+    <span class="crumb" onclick="setCategory('${state.category.replace(/'/g, "\\'")}')">${state.category}</span>
+    <span>/</span>
+    <span>${filteredCount} results</span>
+  `;
+  document.getElementById("activeBrandChip").innerHTML = state.brandTile
+    ? `<button class="chip selected" onclick="toggleBrand('${state.brandTile}')">${state.brandTile} ✕</button>`
+    : "";
+}
 
-      const { error: dbErr } = await supabaseClient
-        .from("listings")
-        .update({ image_url: nextImgs[0] })
-        .eq("id", listingId);
+function getFiltered() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const region = document.getElementById("regionFilter").value;
+  const priceRange = document.getElementById("priceFilter").value;
+  const cond = document.getElementById("conditionFilter").value;
+  const sort = document.getElementById("sortFilter").value;
 
-      if (dbErr) {
-        console.error(dbErr);
-        showToast("Database update failed");
-        return;
-      }
+  let list = allListings().filter(x => x.category === state.category);
+  if (state.brandTile) list = list.filter(x => x.brandTile === state.brandTile);
+  if (region) list = list.filter(x => x.region === region);
+  if (cond) list = list.filter(x => x.condition === cond);
+  if (priceRange) {
+    const [min, max] = priceRange.split("-").map(Number);
+    list = list.filter(x => x.price >= min && x.price <= max);
+  }
+  if (q) {
+    list = list.filter(x =>
+      x.title.toLowerCase().includes(q) ||
+      x.brand.toLowerCase().includes(q) ||
+      x.region.toLowerCase().includes(q)
+    );
+  }
 
-      showToast("Photo replaced");
-      await loadListings();
-    });
+  if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
+  else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
+  else if (sort === "newest") list.sort((a, b) => b.createdAt - a.createdAt);
 
-    // Multi-photo draft handling + tap-to-replace inside + POST AD
-    function openPostModal() {
-      draftFiles = [];
-      replaceDraftIndex = null;
-      renderDraftPreview();
-      openModal("postModal");
-    }
+  return list;
+}
 
-    document.getElementById("photoInput").addEventListener("change", (e) => {
-      const picked = Array.from(e.target.files || []);
-      draftFiles = [...draftFiles, ...picked].slice(0, MAX_PHOTOS);
-      e.target.value = "";
-      renderDraftPreview();
-    });
+function render() {
+  renderCategories();
+  renderBrands();
+  const list = getFiltered();
+  renderBreadcrumb(list.length);
 
-    document.getElementById("replaceDraftInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (file && replaceDraftIndex !== null) {
-        draftFiles[replaceDraftIndex] = file;
-        replaceDraftIndex = null;
-        renderDraftPreview();
-      }
-      e.target.value = "";
-    });
+  document.getElementById("resultsTitle").textContent =
+    state.brandTile ? `${state.brandTile} in ${state.category}` : `${state.category} in Ghana`;
+  document.getElementById("resultsMeta").textContent = `Showing ${Math.min(list.length, 60)} of ${list.length}`;
 
-    function triggerReplaceDraft(idx) {
-      replaceDraftIndex = idx;
-      const input = document.getElementById("replaceDraftInput");
-      input.value = "";
-      input.click();
-    }
+  const grid = document.getElementById("listingsGrid");
+  const visible = list.slice(0, 60);
 
-    function removeDraft(e, idx) {
-      e.stopPropagation();
-      draftFiles.splice(idx, 1);
-      renderDraftPreview();
-    }
+  if (!visible.length) {
+    grid.innerHTML = `<div class="card" style="padding:24px;grid-column:1/-1;text-align:center">No listings match those filters.</div>`;
+    return;
+  }
 
-    function renderDraftPreview() {
-      const strip = document.getElementById("draftPreviewStrip");
-      strip.innerHTML = draftFiles.map((file, idx) => {
-        const url = URL.createObjectURL(file);
-        return `
-          <div class="thumb-wrap" onclick="triggerReplaceDraft(${idx})" title="Tap to replace">
-            <img src="${url}" alt="Draft ${idx + 1}" />
-            <button type="button" class="remove-btn" onclick="removeDraft(event, ${idx})">✕</button>
+  grid.innerHTML = visible.map(item => {
+    const isSaved = state.saved.includes(item.id);
+    const isComp = state.compare.includes(item.id);
+    const badgeClass = item.status === "Sold" ? "badge-sold" : (item.isRemote ? "badge-live" : "");
+    const badgeText = item.status === "Sold" ? "SOLD" : (item.isRemote ? `LIVE • ${item.condition}` : item.condition);
+    const imgs = getItemImages(item);
+
+    return `
+      <article class="card">
+        <div class="card-media" onclick="openDetail('${item.id}')">
+          ${svgArtwork(item)}
+          <span class="badge-tag ${badgeClass}">${badgeText}</span>
+          ${imgs.length > 1 ? `<span class="photo-count-pill">1/${imgs.length} photos</span>` : ""}
+          <button class="save-btn" onclick="event.stopPropagation();toggleSave('${item.id}')">${isSaved ? "♥" : "♡"}</button>
+        </div>
+        <div class="card-body">
+          <div class="price">GH₵ ${item.price.toLocaleString()}</div>
+          <div class="title" onclick="openDetail('${item.id}')">${item.title}</div>
+          <div class="meta">${item.region} • ${item.mileage.toLocaleString()} km</div>
+          <div class="card-actions">
+            <button class="btn btn-outline" onclick="openDetail('${item.id}')">Details</button>
+            <button class="btn ${isComp ? "btn-brand" : "btn-outline"}" onclick="toggleCompare('${item.id}')">${isComp ? "Added" : "Compare"}</button>
           </div>
-        `;
-      }).join("");
-    }
-
-    async function submitAd(e) {
-      e.preventDefault();
-      const btn = document.getElementById("publishBtn");
-      btn.disabled = true;
-      btn.textContent = "Publishing...";
-
-      try {
-        const manualUrls = document.getElementById("manualUrlsInput").value
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-
-        const uploadedUrls = [];
-        for (const file of draftFiles.slice(0, MAX_PHOTOS)) {
-          const path = `drafts/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${file.name.replace(/\s+/g, "-")}`;
-          const { error } = await supabaseClient.storage.from(BUCKET).upload(path, file);
-          if (error) throw error;
-          const { data } = supabaseClient.storage.from(BUCKET).getPublicUrl(path);
-          uploadedUrls.push(data.publicUrl);
-        }
-
-        const allUrls = [...uploadedUrls, ...manualUrls].slice(0, MAX_PHOTOS);
-        const payload = {
-          title: document.getElementById("titleInput").value.trim(),
-          price: Number(document.getElementById("priceInput").value),
-          condition: document.getElementById("conditionInput").value,
-          region: document.getElementById("regionInput").value,
-          engine: document.getElementById("engineInput").value.trim(),
-          mileage: Number(document.getElementById("mileageInput").value || 0),
-          whatsapp: document.getElementById("whatsappInput").value.trim(),
-          image_url: allUrls[0] || null
-        };
-
-        const { data: inserted, error } = await supabaseClient
-          .from("listings")
-          .insert([payload])
-          .select()
-          .single();
-
-        if (error) throw error;
-
-        if (inserted?.id) {
-          myAdIds.add(String(inserted.id));
-          localStorage.setItem("gm_mine", JSON.stringify([...myAdIds]));
-        }
-
-        closeModal("postModal");
-        document.getElementById("postForm").reset();
-        draftFiles = [];
-        renderDraftPreview();
-        showToast("Ad published");
-        await loadListings();
-      } catch (err) {
-        console.error(err);
-        showToast("Could not publish ad");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Publish Ad";
-      }
-    }
-
-    function openDetails(id) {
-      const item = listings.find((x) => String(x.id) === String(id));
-      if (!item) return;
-      const imgs = parseImages(item);
-      const mainSrc = imgs[0] || "";
-      document.getElementById("detailsContent").innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h3 style="margin:0;">${item.title || "Motorcycle"}</h3>
-          <button class="btn" onclick="closeModal('detailsModal')">✕</button>
         </div>
-        ${mainSrc ? `<img id="galleryMain" class="gallery-main" src="${mainSrc}" alt="" />` : `<div class="placeholder" style="background:#0f172a;border-radius:10px;">No image uploaded</div>`}
+      </article>`;
+  }).join("");
+
+  updateCounts();
+}
+
+function toggleSave(id) {
+  state.saved = state.saved.includes(id) ? state.saved.filter(x => x !== id) : [...state.saved, id];
+  saveState();
+  render();
+}
+
+function toggleCompare(id) {
+  if (state.compare.includes(id)) {
+    state.compare = state.compare.filter(x => x !== id);
+  } else {
+    if (state.compare.length >= 3) return alert("Compare up to 3 listings at once.");
+    state.compare.push(id);
+  }
+  saveState();
+  render();
+}
+
+function clearCompare() {
+  state.compare = [];
+  saveState();
+  render();
+}
+
+function updateCounts() {
+  document.getElementById("savedCount").textContent = state.saved.length;
+  document.getElementById("offersCount").textContent = state.offers.length;
+  document.getElementById("myAdsCount").textContent = remoteListings.length + state.userAds.length;
+  document.getElementById("compareCount").textContent = state.compare.length;
+  document.getElementById("compareDock").classList.toggle("show", state.compare.length > 0);
+}
+
+function openModal(html) {
+  document.getElementById("modalContent").innerHTML = html;
+  document.getElementById("overlay").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("overlay").classList.remove("open");
+}
+
+function selectGalleryPhoto(src, thumbEl) {
+  const hero = document.getElementById("galleryHero");
+  if (hero) hero.src = src;
+  document.querySelectorAll(".gallery-thumb").forEach(el => el.classList.remove("active"));
+  if (thumbEl) thumbEl.classList.add("active");
+}
+
+function openDetail(id) {
+  const item = allListings().find(x => x.id === id);
+  if (!item) return;
+  const images = getItemImages(item);
+  const waMsg = encodeURIComponent(`Hi ${item.seller}, I saw your ${item.title} (GH₵ ${item.price.toLocaleString()}) on GhanaMoto.`);
+
+  const galleryHtml = images.length
+    ? `
+      <img id="galleryHero" class="gallery-hero" src="${images[0]}" alt="${item.title}" />
+      ${images.length > 1 ? `
         <div class="gallery-thumbs">
-          ${imgs.map((src, i) => `<img src="${src}" class="${i === 0 ? "active" : ""}" onclick="switchGalleryImg(this, '${src}')" />`).join("")}
+          ${images.map((src, idx) =>
+            `<img class="gallery-thumb ${idx === 0 ? "active" : ""}" src="${src}" alt="Photo ${idx + 1}" onclick="selectGalleryPhoto('${src}', this)" />`
+          ).join("")}
         </div>
-        <div class="price" style="margin-top:12px;">GH₵ ${Number(item.price || 0).toLocaleString()}</div>
-        <div class="meta">${item.condition || ""} • ${item.region || ""} • ${item.engine || ""} • ${Number(item.mileage || 0).toLocaleString()} km</div>
-        ${item.whatsapp ? `<a class="cta" style="display:inline-block;text-decoration:none;" target="_blank" href="https://wa.me/${item.whatsapp}">Chat on WhatsApp</a>` : ""}
-      `;
-      openModal("detailsModal");
-    }
+      ` : ""}
+    `
+    : svgArtwork(item);
 
-    function switchGalleryImg(thumb, src) {
-      document.getElementById("galleryMain").src = src;
-      document.querySelectorAll(".gallery-thumbs img").forEach((img) => img.classList.remove("active"));
-      thumb.classList.add("active");
-    }
+  openModal(`
+    <div class="modal-head">
+      <h2>${item.title}</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    ${galleryHtml}
+    <p class="price" style="margin:12px 0 4px">GH₵ ${item.price.toLocaleString()}</p>
+    <p class="meta">${item.region} • ${item.condition} • Seller: ${item.seller}</p>
+    <div class="form-grid" style="margin-top:10px">
+      <div class="list-item"><strong>Engine</strong><span>${item.engine}</span></div>
+      <div class="list-item"><strong>Mileage</strong><span>${item.mileage.toLocaleString()} km</span></div>
+      <div class="list-item"><strong>Transmission</strong><span>${item.transmission}</span></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <a class="btn btn-brand" href="https://wa.me/${item.phone}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp Seller</a>
+      <button class="btn btn-outline" onclick="alert('Call +${item.phone}')">Show Phone</button>
+      <button class="btn btn-accent" onclick="openOffer('${item.id}')">Make Offer</button>
+      <button class="btn btn-outline" onclick="openReport('${item.id}')">Report Ad</button>
+    </div>
+    <div class="safety-box">
+      <strong>GhanaMoto Safety Tip:</strong> Inspect in daylight at a public spot, check DVLA/customs documents, and never pay deposits before viewing.
+    </div>
+  `);
+}
 
-    function shareListing(id) {
-      const url = `${location.origin}${location.pathname}?ad=${id}`;
-      navigator.clipboard?.writeText(url);
-      showToast("Listing link copied");
-    }
+function openOffer(id) {
+  const item = allListings().find(x => x.id === id);
+  openModal(`
+    <div class="modal-head"><h2>Make Offer — ${item.title}</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+    <form onsubmit="submitOffer(event,'${id}')">
+      <div class="field"><label>Your Offer (GH₵)</label><input type="number" id="offerAmt" value="${Math.round(item.price * 0.92)}" required /></div>
+      <div class="field"><label>Message</label><textarea id="offerMsg" rows="3" placeholder="Can I inspect this weekend?"></textarea></div>
+      <button class="btn btn-brand" type="submit">Send Offer</button>
+    </form>
+  `);
+}
 
-    document.getElementById("searchInput").addEventListener("input", renderListings);
-    loadListings();
-  </script>
+async function submitOffer(e, id) {
+  e.preventDefault();
+  const item = allListings().find(x => x.id === id);
+  const amount = Number(document.getElementById("offerAmt").value);
+  const message = document.getElementById("offerMsg").value.trim();
+
+  if (item.isRemote) {
+    try {
+      await restRequest("offers", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify([{ listing_id: id, amount, message }])
+      });
+    } catch (err) {
+      console.warn("Supabase offer insert failed:", err);
+    }
+  }
+
+  state.offers.unshift({ id: "OF-" + Date.now(), listingId: id, title: item.title, amount, message, createdAt: new Date().toLocaleString() });
+  saveState();
+  closeModal();
+  alert("Offer saved!");
+}
+
+function openReport(id) {
+  openModal(`
+    <div class="modal-head"><h2>Report Listing</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+    <form onsubmit="submitReport(event,'${id}')">
+      <div class="field"><label>Reason</label>
+        <select id="reportReason">
+          <option>Duplicate or spam ad</option>
+          <option>Incorrect price or photos</option>
+          <option>Suspected scam</option>
+        </select>
+      </div>
+      <button class="btn btn-brand" type="submit">Submit Report</button>
+    </form>
+  `);
+}
+
+async function submitReport(e, id) {
+  e.preventDefault();
+  const item = allListings().find(x => x.id === id);
+  const reason = document.getElementById("reportReason").value;
+
+  if (item && item.isRemote) {
+    try {
+      await restRequest("reports", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify([{ listing_id: id, reason }])
+      });
+    } catch (err) {
+      console.warn("Supabase report insert failed:", err);
+    }
+  }
+
+  state.reports.unshift({ id, reason, at: new Date().toLocaleString() });
+  saveState();
+  closeModal();
+  alert("Report submitted.");
+}
+
+function openCompare() {
+  const items = allListings().filter(x => state.compare.includes(x.id));
+  openModal(`
+    <div class="modal-head"><h2>Compare (${items.length})</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+    <div style="overflow-x:auto">
+      <table class="compare-table">
+        <tr><th>Spec</th>${items.map(i => `<th>${i.title}</th>`).join("")}</tr>
+        <tr><td>Price</td>${items.map(i => `<td>GH₵ ${i.price.toLocaleString()}</td>`).join("")}</tr>
+        <tr><td>Condition</td>${items.map(i => `<td>${i.condition}</td>`).join("")}</tr>
+        <tr><td>Region</td>${items.map(i => `<td>${i.region}</td>`).join("")}</tr>
+        <tr><td>Engine</td>${items.map(i => `<td>${i.engine}</td>`).join("")}</tr>
+        <tr><td>Mileage</td>${items.map(i => `<td>${i.mileage.toLocaleString()} km</td>`).join("")}</tr>
+      </table>
+    </div>
+  `);
+}
+
+function openPostAd() {
+  openModal(`
+    <div class="modal-head"><h2>Post Your Ad (Live DB)</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+    <form onsubmit="createAd(event)">
+      <div class="form-grid">
+        <div class="field"><label>Category</label><select id="adCat">${CATEGORIES.map(c => `<option>${c}</option>`).join("")}</select></div>
+        <div class="field"><label>Brand Tile</label><select id="adBrand">${BRANDS.map(b => `<option>${b.name}</option>`).join("")}</select></div>
+        <div class="field"><label>Title</label><input id="adTitle" required placeholder="e.g. Honda XR150L 2023" /></div>
+        <div class="field"><label>Price (GH₵)</label><input id="adPrice" type="number" required placeholder="28500" /></div>
+        <div class="field"><label>Condition</label><select id="adCond"><option>Foreign Used</option><option>Ghana Used</option><option>New</option></select></div>
+        <div class="field"><label>Region</label><select id="adRegion">${REGIONS.map(r => `<option>${r}</option>`).join("")}</select></div>
+        <div class="field"><label>Engine</label><input id="adEngine" value="150cc" /></div>
+        <div class="field"><label>Mileage (km)</label><input id="adKm" type="number" value="1200" /></div>
+        <div class="field"><label>WhatsApp (233...)</label><input id="adPhone" value="233240000000" required /></div>
+        <div class="field">
+          <label>Upload Photos (up to ${MAX_PHOTOS})</label>
+          <input id="adPhotoFiles" type="file" accept="image/*" multiple onchange="previewSelectedPhotos(this)" />
+          <span class="meta" id="adPhotoInfo">Select up to ${MAX_PHOTOS} photos from your phone.</span>
+        </div>
+      </div>
+      <div id="adPhotoPreviewStrip" class="preview-strip"></div>
+      <div class="field" style="margin-top:8px"><label>Or paste Image URL(s) (optional, comma-separated)</label><input id="adImage" type="text" placeholder="https://..." /></div>
+      <button class="btn btn-accent" type="submit" id="publishBtn">Publish Ad</button>
+    </form>
+  `);
+}
+
+async function createAd(e) {
+  e.preventDefault();
+  const btn = document.getElementById("publishBtn");
+  btn.disabled = true;
+  btn.textContent = "Publishing...";
+
+  const manualUrls = document.getElementById("adImage").value
+    .split(",")
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  const fileInput = document.getElementById("adPhotoFiles");
+  const photoFiles = Array.from((fileInput && fileInput.files) || []).slice(0, MAX_PHOTOS);
+  const uploadedUrls = [...manualUrls];
+
+  if (photoFiles.length) {
+    try {
+      for (let i = 0; i < photoFiles.length; i++) {
+        btn.textContent = `Uploading photo ${i + 1}/${photoFiles.length}...`;
+        const url = await uploadPhotoToSupabase(photoFiles[i]);
+        uploadedUrls.push(url);
+      }
+    } catch (uploadErr) {
+      alert(`Photo upload error: ${uploadErr.message}`);
+      btn.disabled = false;
+      btn.textContent = "Publish Ad";
+      return;
+    }
+  }
+
+  const finalImages = uploadedUrls.slice(0, MAX_PHOTOS);
+  const storedImageValue = finalImages.length > 1 ? JSON.stringify(finalImages) : (finalImages[0] || null);
+
+  const brandTile = document.getElementById("adBrand").value;
+  const payload = {
+    category: document.getElementById("adCat").value,
+    brand_tile: brandTile,
+    brand: brandTile === "Other" ? "Import" : brandTile,
+    title: document.getElementById("adTitle").value.trim(),
+    price: Number(document.getElementById("adPrice").value),
+    condition: document.getElementById("adCond").value,
+    region: document.getElementById("adRegion").value,
+    engine: document.getElementById("adEngine").value.trim() || "150cc",
+    mileage: Number(document.getElementById("adKm").value) || 0,
+    transmission: "Manual",
+    phone: document.getElementById("adPhone").value.trim(),
+    seller: "GhanaMoto Seller",
+    image_url: storedImageValue,
+    status: "Active"
+  };
+
+  try {
+    btn.textContent = "Saving ad...";
+    const inserted = await restRequest("listings", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify([payload])
+    });
+    const row = Array.isArray(inserted) ? inserted[0] : payload;
+    remoteListings.unshift(mapRemoteRow(row));
+    lastDbError = "";
+    document.getElementById("dbStatus").textContent = `Live DB (${remoteListings.length})`;
+  } catch (err) {
+    lastDbError = err.message || "Insert failed";
+    document.getElementById("dbStatus").textContent = `Err: ${lastDbError}`;
+    state.userAds.unshift({
+      ...mapRemoteRow({ ...payload, id: "MY-" + Date.now(), created_at: new Date().toISOString() }),
+      isRemote: false
+    });
+    saveState();
+    alert(`Saved locally. DB error: ${lastDbError}`);
+  }
+
+  closeModal();
+  state.category = payload.category;
+  render();
+}
+
+function openDrawer(tab) {
+  if (tab === "saved") {
+    const items = allListings().filter(x => state.saved.includes(x.id));
+    openModal(`
+      <div class="modal-head"><h2>Saved Ads (${items.length})</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+      ${items.length ? items.map(i => `
+        <div class="list-item">
+          <div><strong>${i.title}</strong><div class="meta">GH₵ ${i.price.toLocaleString()} • ${i.region}</div></div>
+          <button class="btn btn-outline" onclick="toggleSave('${i.id}');openDrawer('saved')">Remove</button>
+        </div>
+      `).join("") : `<p class="meta">No saved ads yet.</p>`}
+    `);
+  } else if (tab === "offers") {
+    openModal(`
+      <div class="modal-head"><h2>Offers Sent (${state.offers.length})</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+      ${state.offers.length ? state.offers.map(o => `
+        <div class="list-item">
+          <div><strong>${o.title}</strong><div class="meta">Offer: GH₵ ${o.amount.toLocaleString()} • ${o.createdAt}</div></div>
+        </div>
+      `).join("") : `<p class="meta">No offers sent yet.</p>`}
+    `);
+  } else {
+    const mine = [...remoteListings, ...state.userAds];
+    openModal(`
+      <div class="modal-head"><h2>Live & My Ads (${mine.length})</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+      ${mine.length ? mine.map(a => `
+        <div class="list-item">
+          <div><strong>${a.title}</strong><div class="meta">GH₵ ${a.price.toLocaleString()} • ${a.isRemote ? "Supabase DB" : "Local"}</div></div>
+        </div>
+      `).join("") : `<p class="meta">No custom ads yet. Click + POST AD.</p>`}
+    `);
+  }
+}
+
+render();
+loadRemoteListings();
+</script>
 </body>
 </html>
