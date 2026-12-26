@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GhanaMoto — Motorcycles, Scooters & Vehicles in Ghana</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --brand: #149777;
@@ -28,7 +29,6 @@
       padding-bottom: 84px;
     }
 
-    /* Header */
     header {
       position: sticky;
       top: 0;
@@ -63,6 +63,13 @@
       border-radius: 6px;
       font-size: 0.72rem;
       font-weight: 900;
+    }
+    .db-status {
+      font-size: 0.7rem;
+      background: rgba(255,255,255,0.18);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
     }
     .search-wrap {
       flex: 1 1 240px;
@@ -99,33 +106,13 @@
       transition: opacity 0.15s, transform 0.1s;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-ghost {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-    }
-    .btn-accent {
-      background: var(--accent);
-      color: #111827;
-      font-weight: 800;
-    }
-    .btn-brand {
-      background: var(--brand);
-      color: #fff;
-    }
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; }
+    .btn-accent { background: var(--accent); color: #111827; font-weight: 800; }
+    .btn-brand { background: var(--brand); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
 
-    /* Main Container */
-    main {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 14px;
-    }
+    main { max-width: 1120px; margin: 0 auto; padding: 14px; }
 
-    /* Category Bar */
     .cat-bar {
       display: flex;
       gap: 8px;
@@ -144,13 +131,8 @@
       white-space: nowrap;
       cursor: pointer;
     }
-    .cat-pill.active {
-      background: var(--brand);
-      color: #fff;
-      border-color: var(--brand);
-    }
+    .cat-pill.active { background: var(--brand); color: #fff; border-color: var(--brand); }
 
-    /* Breadcrumb */
     .breadcrumb {
       display: flex;
       align-items: center;
@@ -170,7 +152,6 @@
       font-weight: 500;
     }
 
-    /* Brand Grid (Tonaton-inspired 8 tiles) */
     .brand-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -182,7 +163,7 @@
       margin-bottom: 14px;
     }
     @media (max-width: 640px) {
-      .brand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 8px; }
+      .brand-grid { gap: 8px; padding: 8px; }
     }
     .brand-tile {
       border: 1.5px solid transparent;
@@ -197,10 +178,7 @@
       transition: border-color 0.15s, background 0.15s;
     }
     .brand-tile:hover { background: var(--brand-light); }
-    .brand-tile.active {
-      border-color: var(--brand);
-      background: var(--brand-light);
-    }
+    .brand-tile.active { border-color: var(--brand); background: var(--brand-light); }
     .brand-mark {
       width: 44px;
       height: 44px;
@@ -217,7 +195,6 @@
     .brand-name { font-size: 0.8rem; font-weight: 700; line-height: 1.15; }
     .brand-count { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
-    /* Filter Chips */
     .filters {
       display: flex;
       gap: 8px;
@@ -238,14 +215,9 @@
       align-items: center;
       gap: 6px;
     }
-    .chip.selected {
-      background: var(--brand-light);
-      border-color: var(--brand);
-      color: var(--brand-dark);
-    }
+    .chip.selected { background: var(--brand-light); border-color: var(--brand); color: var(--brand-dark); }
     select.chip { outline: none; }
 
-    /* Results Bar */
     .results-bar {
       display: flex;
       justify-content: space-between;
@@ -254,12 +226,8 @@
       margin: 4px 0 12px;
       flex-wrap: wrap;
     }
-    .results-bar h1 {
-      font-size: 1.05rem;
-      margin: 0;
-    }
+    .results-bar h1 { font-size: 1.05rem; margin: 0; }
 
-    /* Listings Grid */
     .listings {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -275,11 +243,7 @@
       transition: box-shadow 0.15s;
     }
     .card:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
-    .card-media {
-      position: relative;
-      background: #eef2f3;
-      cursor: pointer;
-    }
+    .card-media { position: relative; background: #eef2f3; cursor: pointer; }
     .badge-tag {
       position: absolute;
       top: 8px;
@@ -292,6 +256,7 @@
       border-radius: 6px;
     }
     .badge-sold { background: var(--danger); }
+    .badge-live { background: var(--brand-dark); }
     .save-btn {
       position: absolute;
       top: 8px;
@@ -304,28 +269,10 @@
       cursor: pointer;
       font-size: 1rem;
     }
-    .card-body {
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-    .price {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--brand-dark);
-    }
-    .title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      line-height: 1.25;
-      cursor: pointer;
-    }
-    .meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .card-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .price { font-size: 1.05rem; font-weight: 800; color: var(--brand-dark); }
+    .title { font-size: 0.9rem; font-weight: 700; line-height: 1.25; cursor: pointer; }
+    .meta { font-size: 0.78rem; color: var(--muted); }
     .card-actions {
       display: flex;
       gap: 6px;
@@ -335,7 +282,6 @@
     }
     .card-actions .btn { flex: 1; justify-content: center; padding: 6px 8px; font-size: 0.78rem; }
 
-    /* Compare Dock */
     .compare-dock {
       position: fixed;
       left: 50%;
@@ -353,7 +299,6 @@
     }
     .compare-dock.show { display: flex; }
 
-    /* Modals / Drawers */
     .overlay {
       position: fixed;
       inset: 0;
@@ -375,27 +320,10 @@
       padding: 18px;
       box-shadow: 0 20px 45px rgba(0,0,0,0.25);
     }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-head h2 { margin: 0; font-size: 1.15rem; }
-    .close-x {
-      background: #f3f4f6;
-      border: none;
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      font-size: 1.1rem;
-      cursor: pointer;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
-    }
+    .close-x { background: #f3f4f6; border: none; width: 34px; height: 34px; border-radius: 999px; font-size: 1.1rem; cursor: pointer; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
     .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
     .field label { font-size: 0.8rem; font-weight: 700; color: #374151; }
     .field input, .field select, .field textarea {
@@ -405,16 +333,8 @@
       font-size: 0.9rem;
       font-family: inherit;
     }
-    .compare-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-    .compare-table th, .compare-table td {
-      border: 1px solid var(--border);
-      padding: 8px;
-      text-align: left;
-    }
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .compare-table th, .compare-table td { border: 1px solid var(--border); padding: 8px; text-align: left; }
     .safety-box {
       background: #fffbeb;
       border: 1px solid #fde68a;
@@ -444,6 +364,7 @@
     <div class="logo" onclick="resetHome()">
       <span>GhanaMoto</span>
       <span class="logo-badge">GH</span>
+      <span class="db-status" id="dbStatus">Connecting...</span>
     </div>
     <div class="search-wrap">
       <input id="searchInput" type="search" placeholder="Search in Motorcycles, Cars, Parts..." oninput="render()" />
@@ -459,9 +380,7 @@
 
 <main>
   <div class="cat-bar" id="catBar"></div>
-
   <div class="breadcrumb" id="breadcrumb"></div>
-
   <section class="brand-grid" id="brandGrid" aria-label="Motorcycle Brands"></section>
 
   <div class="filters">
@@ -506,25 +425,22 @@
   <div class="listings" id="listingsGrid"></div>
 </main>
 
-<!-- Compare Floating Bar -->
 <div class="compare-dock" id="compareDock">
   <span>Compare (<strong id="compareCount">0</strong>/3)</span>
   <button class="btn btn-accent" onclick="openCompare()">Compare Now</button>
   <button class="btn btn-ghost" onclick="clearCompare()">Clear</button>
 </div>
 
-<!-- Generic Modal -->
 <div class="overlay" id="overlay" onclick="if(event.target===this) closeModal()">
   <div class="modal" id="modalContent"></div>
 </div>
 
 <script>
-const CATEGORIES = [
-  "Motorcycles & Scooters",
-  "Cars",
-  "Trucks, Vans & Tricycles",
-  "Spare Parts"
-];
+const SUPABASE_URL = "https://axijqioscswnygojbpmn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_NFBKF7ritSSSJnRnUuwYHw_t97aMmBR";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const CATEGORIES = ["Motorcycles & Scooters", "Cars", "Trucks, Vans & Tricycles", "Spare Parts"];
 
 const BRANDS = [
   { name: "Sonlink", code: "SL", color: "#0f766e" },
@@ -553,17 +469,9 @@ const MODELS_BY_BRAND = {
   Apsonic: ["AP150-19", "AP200GY", "AP125-8", "AP250-C"],
   Royal: ["Classic 350", "Hunter 350", "Interceptor 650", "Meteor"],
   Haojue: ["NK150", "DR160", "KA150", "Lucky 110"],
-  BMW: ["S1000RR", "G310GS", "R1250GS", "F900R"],
-  Suzuki: ["GSX-R600", "V-Strom 650", "DR200S", "Address 110"],
-  Kawasaki: ["Z650", "Ninja 400", "KLR650", "Versys 650"],
-  Bajaj: ["Boxer BM150", "Pulsar NS200", "RE Tricycle"],
-  TVS: ["Apache RTR 160", "HLX 150", "NTORQ 125"],
-  Dayun: ["DY150-7", "DY200-II"],
-  Lifan: ["LF150-10B", "KPR 200"],
-  Ducati: ["Monster 821", "Scrambler Icon"]
+  Other: ["S1000RR", "G310GS", "GSX-R600", "Z650", "Boxer BM150"]
 };
 
-// Generate 50 listings for each of the 8 main brands (= 400 motorcycles) + extra imports & cars/parts
 function buildCatalog() {
   const items = [];
   let id = 1;
@@ -593,7 +501,7 @@ function buildCatalog() {
         phone: "23324" + String(1000000 + ((id * 7919) % 8999999)),
         seller: ["Kwame Motors", "Accra Bike Hub", "Kumasi Riderz", "Takoradi Auto", "Tema Imports"][i % 5],
         status: "Active",
-        isUserAd: false,
+        isRemote: false,
         variant: i % 3 === 0 ? "cluster" : "bike",
         color: b.color,
         createdAt: Date.now() - id * 3600000
@@ -601,30 +509,10 @@ function buildCatalog() {
     }
   });
 
-  // Add Cars & Spare Parts so category tabs are useful
-  const extras = [
-    { category: "Cars", brand: "Toyota", brandTile: "Other", title: "Toyota Corolla 2019 Foreign Used", price: 185000, condition: "Foreign Used", region: "Greater Accra", mileage: 54000, engine: "1.8L", transmission: "Automatic", variant: "bike", color: "#0f766e" },
-    { category: "Cars", brand: "Hyundai", brandTile: "Other", title: "Hyundai Elantra 2020 Clean", price: 172000, condition: "Ghana Used", region: "Ashanti (Kumasi)", mileage: 68000, engine: "2.0L", transmission: "Automatic", variant: "bike", color: "#1d4ed8" },
-    { category: "Trucks, Vans & Tricycles", brand: "Bajaj", brandTile: "Tricycle", title: "Bajaj RE Cargo Tricycle 2024", price: 48500, condition: "New", region: "Northern (Tamale)", mileage: 50, engine: "205cc", transmission: "4-Speed", variant: "bike", color: "#b45309" },
-    { category: "Spare Parts", brand: "Yamaha", brandTile: "Yamaha", title: "OEM Brake Pads & Chain Kit", price: 950, condition: "New", region: "Greater Accra", mileage: 0, engine: "Universal", transmission: "N/A", variant: "cluster", color: "#15803d" }
-  ];
-
-  extras.forEach((e, idx) => {
-    items.push({
-      id: "GHM-EX-" + (idx + 1),
-      ...e,
-      phone: "233540001122",
-      seller: "GhanaMoto Verified Dealer",
-      status: "Active",
-      isUserAd: false,
-      createdAt: Date.now() - idx * 100000
-    });
-  });
-
   return items;
 }
 
-const STORAGE_KEY = "ghanamoto_state_v1";
+const STORAGE_KEY = "ghanamoto_state_v2";
 const defaultState = {
   category: "Motorcycles & Scooters",
   brandTile: "",
@@ -637,14 +525,14 @@ const defaultState = {
 
 function loadState() {
   try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return { ...defaultState, ...(raw || {}) };
+    return { ...defaultState, ...(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}) };
   } catch {
     return { ...defaultState };
   }
 }
 
 let state = loadState();
+let remoteListings = [];
 const baseCatalog = buildCatalog();
 
 function saveState() {
@@ -653,10 +541,55 @@ function saveState() {
 }
 
 function allListings() {
-  return [...state.userAds, ...baseCatalog];
+  return [...remoteListings, ...state.userAds, ...baseCatalog];
+}
+
+function mapRemoteRow(row) {
+  return {
+    id: row.id,
+    category: row.category || "Motorcycles & Scooters",
+    brandTile: row.brand_tile || "Other",
+    brand: row.brand || row.brand_tile || "Import",
+    title: row.title,
+    price: Number(row.price) || 0,
+    condition: row.condition || "Foreign Used",
+    region: row.region || "Greater Accra",
+    engine: row.engine || "150cc",
+    mileage: Number(row.mileage) || 0,
+    transmission: row.transmission || "Manual",
+    phone: row.phone || "233240000000",
+    seller: row.seller || "GhanaMoto Seller",
+    imageUrl: row.image_url || "",
+    status: row.status || "Active",
+    isRemote: true,
+    variant: "bike",
+    color: "#149777",
+    createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now()
+  };
+}
+
+async function loadRemoteListings() {
+  const badge = document.getElementById("dbStatus");
+  try {
+    const { data, error } = await db
+      .from("listings")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    remoteListings = (data || []).map(mapRemoteRow);
+    badge.textContent = `Live DB (${remoteListings.length})`;
+  } catch (err) {
+    console.warn("Supabase fetch error:", err.message);
+    badge.textContent = "Offline mode";
+  }
+  render();
 }
 
 function svgArtwork(item) {
+  if (item.imageUrl) {
+    return `<img src="${item.imageUrl}" alt="${item.title}" style="width:100%;height:150px;object-fit:cover;display:block" />`;
+  }
   if (item.variant === "cluster") {
     return `
       <svg viewBox="0 0 320 150" width="100%" height="150" style="display:block;background:#0f172a">
@@ -688,8 +621,7 @@ function resetHome() {
 }
 
 function renderCategories() {
-  const bar = document.getElementById("catBar");
-  bar.innerHTML = CATEGORIES.map(c => `
+  document.getElementById("catBar").innerHTML = CATEGORIES.map(c => `
     <button class="cat-pill ${state.category === c ? "active" : ""}" onclick="setCategory('${c.replace(/'/g, "\\'")}')">${c}</button>
   `).join("");
 }
@@ -710,9 +642,8 @@ function renderBrands() {
   const catalog = allListings();
   grid.innerHTML = BRANDS.map(b => {
     const count = catalog.filter(x => x.category === "Motorcycles & Scooters" && x.brandTile === b.name).length;
-    const active = state.brandTile === b.name;
     return `
-      <div class="brand-tile ${active ? "active" : ""}" onclick="toggleBrand('${b.name}')">
+      <div class="brand-tile ${state.brandTile === b.name ? "active" : ""}" onclick="toggleBrand('${b.name}')">
         <div class="brand-mark" style="color:${b.color}">${b.code}</div>
         <div class="brand-name">${b.name}</div>
         <div class="brand-count">${count} ads</div>
@@ -727,17 +658,14 @@ function toggleBrand(name) {
 }
 
 function renderBreadcrumb(filteredCount) {
-  const bc = document.getElementById("breadcrumb");
-  bc.innerHTML = `
+  document.getElementById("breadcrumb").innerHTML = `
     <span class="crumb" onclick="resetHome()">GhanaMoto</span>
     <span>/</span>
     <span class="crumb" onclick="setCategory('${state.category.replace(/'/g, "\\'")}')">${state.category}</span>
     <span>/</span>
     <span>${filteredCount} results</span>
   `;
-
-  const chipWrap = document.getElementById("activeBrandChip");
-  chipWrap.innerHTML = state.brandTile
+  document.getElementById("activeBrandChip").innerHTML = state.brandTile
     ? `<button class="chip selected" onclick="toggleBrand('${state.brandTile}')">${state.brandTile} ✕</button>`
     : "";
 }
@@ -786,19 +714,22 @@ function render() {
   const visible = list.slice(0, 60);
 
   if (!visible.length) {
-    grid.innerHTML = `<div class="card" style="padding:24px;grid-column:1/-1;text-align:center">No listings match those filters. Try clearing a filter.</div>`;
+    grid.innerHTML = `<div class="card" style="padding:24px;grid-column:1/-1;text-align:center">No listings match those filters.</div>`;
     return;
   }
 
   grid.innerHTML = visible.map(item => {
     const isSaved = state.saved.includes(item.id);
     const isComp = state.compare.includes(item.id);
+    const badgeClass = item.status === "Sold" ? "badge-sold" : (item.isRemote ? "badge-live" : "");
+    const badgeText = item.status === "Sold" ? "SOLD" : (item.isRemote ? `LIVE • ${item.condition}` : item.condition);
+
     return `
       <article class="card">
         <div class="card-media" onclick="openDetail('${item.id}')">
           ${svgArtwork(item)}
-          <span class="badge-tag ${item.status === "Sold" ? "badge-sold" : ""}">${item.status === "Sold" ? "SOLD" : item.condition}</span>
-          <button class="save-btn" onclick="event.stopPropagation();toggleSave('${item.id}')" title="Save">${isSaved ? "♥" : "♡"}</button>
+          <span class="badge-tag ${badgeClass}">${badgeText}</span>
+          <button class="save-btn" onclick="event.stopPropagation();toggleSave('${item.id}')">${isSaved ? "♥" : "♡"}</button>
         </div>
         <div class="card-body">
           <div class="price">GH₵ ${item.price.toLocaleString()}</div>
@@ -825,7 +756,7 @@ function toggleCompare(id) {
   if (state.compare.includes(id)) {
     state.compare = state.compare.filter(x => x !== id);
   } else {
-    if (state.compare.length >= 3) return alert("You can compare up to 3 listings at once.");
+    if (state.compare.length >= 3) return alert("Compare up to 3 listings at once.");
     state.compare.push(id);
   }
   saveState();
@@ -841,10 +772,9 @@ function clearCompare() {
 function updateCounts() {
   document.getElementById("savedCount").textContent = state.saved.length;
   document.getElementById("offersCount").textContent = state.offers.length;
-  document.getElementById("myAdsCount").textContent = state.userAds.length;
-  const dock = document.getElementById("compareDock");
+  document.getElementById("myAdsCount").textContent = remoteListings.length + state.userAds.length;
   document.getElementById("compareCount").textContent = state.compare.length;
-  dock.classList.toggle("show", state.compare.length > 0);
+  document.getElementById("compareDock").classList.toggle("show", state.compare.length > 0);
 }
 
 function openModal(html) {
@@ -867,7 +797,7 @@ function openDetail(id) {
     </div>
     ${svgArtwork(item)}
     <p class="price" style="margin:12px 0 4px">GH₵ ${item.price.toLocaleString()}</p>
-    <p class="meta">${item.region} • ${item.condition} • Seller: ${item.seller} (${item.status})</p>
+    <p class="meta">${item.region} • ${item.condition} • Seller: ${item.seller}</p>
     <div class="form-grid" style="margin-top:10px">
       <div class="list-item"><strong>Engine</strong><span>${item.engine}</span></div>
       <div class="list-item"><strong>Mileage</strong><span>${item.mileage.toLocaleString()} km</span></div>
@@ -880,7 +810,7 @@ function openDetail(id) {
       <button class="btn btn-outline" onclick="openReport('${item.id}')">Report Ad</button>
     </div>
     <div class="safety-box">
-      <strong>GhanaMoto Safety Tip:</strong> Inspect the bike or vehicle in daylight at a busy public location, verify customs/DVLA documents, and avoid sending mobile money deposits before viewing.
+      <strong>GhanaMoto Safety Tip:</strong> Inspect in daylight at a public spot, check DVLA/customs documents, and never pay deposits before viewing.
     </div>
   `);
 }
@@ -888,40 +818,38 @@ function openDetail(id) {
 function openOffer(id) {
   const item = allListings().find(x => x.id === id);
   openModal(`
-    <div class="modal-head">
-      <h2>Make an Offer — ${item.title}</h2>
-      <button class="close-x" onclick="closeModal()">✕</button>
-    </div>
+    <div class="modal-head"><h2>Make Offer — ${item.title}</h2><button class="close-x" onclick="closeModal()">✕</button></div>
     <form onsubmit="submitOffer(event,'${id}')">
       <div class="field"><label>Your Offer (GH₵)</label><input type="number" id="offerAmt" value="${Math.round(item.price * 0.92)}" required /></div>
-      <div class="field"><label>Message to Seller</label><textarea id="offerMsg" rows="3" placeholder="Can I inspect this weekend?"></textarea></div>
+      <div class="field"><label>Message</label><textarea id="offerMsg" rows="3" placeholder="Can I inspect this weekend?"></textarea></div>
       <button class="btn btn-brand" type="submit">Send Offer</button>
     </form>
   `);
 }
 
-function submitOffer(e, id) {
+async function submitOffer(e, id) {
   e.preventDefault();
   const item = allListings().find(x => x.id === id);
-  state.offers.unshift({
-    id: "OF-" + Date.now(),
-    listingId: id,
-    title: item.title,
-    amount: Number(document.getElementById("offerAmt").value),
-    message: document.getElementById("offerMsg").value.trim(),
-    createdAt: new Date().toLocaleString()
-  });
+  const amount = Number(document.getElementById("offerAmt").value);
+  const message = document.getElementById("offerMsg").value.trim();
+
+  if (item.isRemote) {
+    try {
+      await db.from("offers").insert([{ listing_id: id, amount, message }]);
+    } catch (err) {
+      console.warn("Supabase offer insert failed:", err);
+    }
+  }
+
+  state.offers.unshift({ id: "OF-" + Date.now(), listingId: id, title: item.title, amount, message, createdAt: new Date().toLocaleString() });
   saveState();
   closeModal();
-  alert("Offer saved in your Offers drawer.");
+  alert("Offer saved!");
 }
 
 function openReport(id) {
   openModal(`
-    <div class="modal-head">
-      <h2>Report Listing</h2>
-      <button class="close-x" onclick="closeModal()">✕</button>
-    </div>
+    <div class="modal-head"><h2>Report Listing</h2><button class="close-x" onclick="closeModal()">✕</button></div>
     <form onsubmit="submitReport(event,'${id}')">
       <div class="field"><label>Reason</label>
         <select id="reportReason">
@@ -935,21 +863,29 @@ function openReport(id) {
   `);
 }
 
-function submitReport(e, id) {
+async function submitReport(e, id) {
   e.preventDefault();
-  state.reports.unshift({ id, reason: document.getElementById("reportReason").value, at: new Date().toLocaleString() });
+  const item = allListings().find(x => x.id === id);
+  const reason = document.getElementById("reportReason").value;
+
+  if (item && item.isRemote) {
+    try {
+      await db.from("reports").insert([{ listing_id: id, reason }]);
+    } catch (err) {
+      console.warn("Supabase report insert failed:", err);
+    }
+  }
+
+  state.reports.unshift({ id, reason, at: new Date().toLocaleString() });
   saveState();
   closeModal();
-  alert("Report logged.");
+  alert("Report submitted.");
 }
 
 function openCompare() {
   const items = allListings().filter(x => state.compare.includes(x.id));
   openModal(`
-    <div class="modal-head">
-      <h2>Compare (${items.length})</h2>
-      <button class="close-x" onclick="closeModal()">✕</button>
-    </div>
+    <div class="modal-head"><h2>Compare (${items.length})</h2><button class="close-x" onclick="closeModal()">✕</button></div>
     <div style="overflow-x:auto">
       <table class="compare-table">
         <tr><th>Spec</th>${items.map(i => `<th>${i.title}</th>`).join("")}</tr>
@@ -965,42 +901,35 @@ function openCompare() {
 
 function openPostAd() {
   openModal(`
-    <div class="modal-head">
-      <h2>Post Your Ad</h2>
-      <button class="close-x" onclick="closeModal()">✕</button>
-    </div>
+    <div class="modal-head"><h2>Post Your Ad (Live DB)</h2><button class="close-x" onclick="closeModal()">✕</button></div>
     <form onsubmit="createAd(event)">
       <div class="form-grid">
-        <div class="field"><label>Category</label>
-          <select id="adCat">${CATEGORIES.map(c => `<option>${c}</option>`).join("")}</select>
-        </div>
-        <div class="field"><label>Brand Tile</label>
-          <select id="adBrand">${BRANDS.map(b => `<option>${b.name}</option>`).join("")}</select>
-        </div>
+        <div class="field"><label>Category</label><select id="adCat">${CATEGORIES.map(c => `<option>${c}</option>`).join("")}</select></div>
+        <div class="field"><label>Brand Tile</label><select id="adBrand">${BRANDS.map(b => `<option>${b.name}</option>`).join("")}</select></div>
         <div class="field"><label>Title</label><input id="adTitle" required placeholder="e.g. Honda XR150L 2023" /></div>
         <div class="field"><label>Price (GH₵)</label><input id="adPrice" type="number" required placeholder="28500" /></div>
-        <div class="field"><label>Condition</label>
-          <select id="adCond"><option>Foreign Used</option><option>Ghana Used</option><option>New</option></select>
-        </div>
-        <div class="field"><label>Region</label>
-          <select id="adRegion">${REGIONS.map(r => `<option>${r}</option>`).join("")}</select>
-        </div>
+        <div class="field"><label>Condition</label><select id="adCond"><option>Foreign Used</option><option>Ghana Used</option><option>New</option></select></div>
+        <div class="field"><label>Region</label><select id="adRegion">${REGIONS.map(r => `<option>${r}</option>`).join("")}</select></div>
         <div class="field"><label>Engine</label><input id="adEngine" value="150cc" /></div>
         <div class="field"><label>Mileage (km)</label><input id="adKm" type="number" value="1200" /></div>
         <div class="field"><label>WhatsApp (233...)</label><input id="adPhone" value="233240000000" required /></div>
+        <div class="field"><label>Image URL (optional)</label><input id="adImage" type="url" placeholder="https://..." /></div>
       </div>
-      <button class="btn btn-accent" type="submit">Publish Ad</button>
+      <button class="btn btn-accent" type="submit" id="publishBtn">Publish Ad</button>
     </form>
   `);
 }
 
-function createAd(e) {
+async function createAd(e) {
   e.preventDefault();
+  const btn = document.getElementById("publishBtn");
+  btn.disabled = true;
+  btn.textContent = "Publishing...";
+
   const brandTile = document.getElementById("adBrand").value;
-  const ad = {
-    id: "MY-" + Date.now(),
+  const payload = {
     category: document.getElementById("adCat").value,
-    brandTile,
+    brand_tile: brandTile,
     brand: brandTile === "Other" ? "Import" : brandTile,
     title: document.getElementById("adTitle").value.trim(),
     price: Number(document.getElementById("adPrice").value),
@@ -1010,17 +939,28 @@ function createAd(e) {
     mileage: Number(document.getElementById("adKm").value) || 0,
     transmission: "Manual",
     phone: document.getElementById("adPhone").value.trim(),
-    seller: "You (My Ads)",
-    status: "Active",
-    isUserAd: true,
-    variant: "bike",
-    color: "#149777",
-    createdAt: Date.now()
+    seller: "GhanaMoto Seller",
+    image_url: document.getElementById("adImage").value.trim() || null,
+    status: "Active"
   };
-  state.userAds.unshift(ad);
-  saveState();
+
+  try {
+    const { data, error } = await db.from("listings").insert([payload]).select();
+    if (error) throw error;
+    remoteListings.unshift(mapRemoteRow(data[0]));
+    document.getElementById("dbStatus").textContent = `Live DB (${remoteListings.length})`;
+  } catch (err) {
+    console.warn("Saved locally (Supabase error):", err.message);
+    state.userAds.unshift({
+      ...mapRemoteRow({ ...payload, id: "MY-" + Date.now(), created_at: new Date().toISOString() }),
+      isRemote: false
+    });
+    saveState();
+    alert("Could not reach Supabase, saved locally on this device.");
+  }
+
   closeModal();
-  state.category = ad.category;
+  state.category = payload.category;
   render();
 }
 
@@ -1046,37 +986,20 @@ function openDrawer(tab) {
       `).join("") : `<p class="meta">No offers sent yet.</p>`}
     `);
   } else {
+    const mine = [...remoteListings, ...state.userAds];
     openModal(`
-      <div class="modal-head"><h2>My Ads (${state.userAds.length})</h2><button class="close-x" onclick="closeModal()">✕</button></div>
-      ${state.userAds.length ? state.userAds.map(a => `
+      <div class="modal-head"><h2>Live & My Ads (${mine.length})</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+      ${mine.length ? mine.map(a => `
         <div class="list-item">
-          <div><strong>${a.title}</strong><div class="meta">GH₵ ${a.price.toLocaleString()} • ${a.status}</div></div>
-          <div style="display:flex;gap:6px">
-            <button class="btn btn-outline" onclick="toggleSold('${a.id}')">${a.status === "Sold" ? "Re-list" : "Mark Sold"}</button>
-            <button class="btn btn-outline" onclick="deleteMyAd('${a.id}')">Delete</button>
-          </div>
+          <div><strong>${a.title}</strong><div class="meta">GH₵ ${a.price.toLocaleString()} • ${a.isRemote ? "Supabase DB" : "Local"}</div></div>
         </div>
-      `).join("") : `<p class="meta">You haven't posted any ads yet. Click + POST AD.</p>`}
+      `).join("") : `<p class="meta">No custom ads yet. Click + POST AD.</p>`}
     `);
   }
 }
 
-function toggleSold(id) {
-  const ad = state.userAds.find(x => x.id === id);
-  if (ad) ad.status = ad.status === "Sold" ? "Active" : "Sold";
-  saveState();
-  openDrawer("myads");
-  render();
-}
-
-function deleteMyAd(id) {
-  state.userAds = state.userAds.filter(x => x.id !== id);
-  saveState();
-  openDrawer("myads");
-  render();
-}
-
 render();
+loadRemoteListings();
 </script>
 </body>
 </html>
