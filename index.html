@@ -686,13 +686,13 @@ async function loadRemoteListings() {
 
     remoteListings = rows.map(mapRemoteRow);
     lastDbError = "";
-    badge.textContent = `Live DB (${remoteListings.length})`;
+    badge.textContent = `Live DB (${remoteListings.filter(x => x.status !== "Pending").length})`;
   } catch (err) {
     try {
       const rows = await restRequest("listings?select=*&order=created_at.desc");
       remoteListings = (rows || []).map(mapRemoteRow);
       lastDbError = "";
-      badge.textContent = `Live DB (${remoteListings.length})`;
+      badge.textContent = `Live DB (${remoteListings.filter(x => x.status !== "Pending").length})`;
     } catch (restErr) {
       lastDbError = restErr.message || err.message || "Connection failed";
       badge.textContent = `Err: ${lastDbError}`;
@@ -707,6 +707,7 @@ function showDbDiag() {
     <p class="meta">Project: ${SUPABASE_URL}</p>
     <p class="meta">Bucket: ${STORAGE_BUCKET}</p>
     <p class="meta">Remote rows loaded: ${remoteListings.length}</p>
+    <p class="meta">Visible (non-Pending): ${remoteListings.filter(x => x.status !== "Pending").length}</p>
     ${lastDbError ? `<div class="safety-box"><strong>Error:</strong> ${lastDbError}</div>` : `<p>Connected cleanly.</p>`}
     <div style="margin-top:12px;display:flex;gap:8px">
       <button class="btn btn-brand" onclick="closeModal();loadRemoteListings()">Retry Connection</button>
@@ -719,18 +720,26 @@ function getItemImages(item) {
   return item.imageUrl ? [item.imageUrl] : [];
 }
 
+function fallbackBikeSvg(brand = "GhanaMoto", color = "#149777") {
+  const safeBrand = String(brand).replace(/[<>&'"]/g, "");
+  return `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150">
+      <rect width="320" height="150" fill="#f1f5f9"/>
+      <circle cx="76" cy="108" r="24" fill="none" stroke="#1e293b" stroke-width="6"/>
+      <circle cx="244" cy="108" r="24" fill="none" stroke="#1e293b" stroke-width="6"/>
+      <path d="M76 108 L135 66 L195 66 L244 108 M135 66 L160 108 L195 66 M120 62 L152 54 L208 60" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="16" y="26" fill="#0f172a" font-size="13" font-weight="700" font-family="sans-serif">${safeBrand}</text>
+    </svg>`
+  )}`;
+}
+
 function svgArtwork(item) {
   const images = getItemImages(item);
+  const fallback = fallbackBikeSvg(item.brand || "GhanaMoto", item.color || "#149777");
   if (images.length) {
-    return `<img src="${images[0]}" alt="${item.title}" style="width:100%;height:150px;object-fit:cover;display:block" />`;
+    return `<img src="${images[0]}" alt="${item.title}" onerror="this.onerror=null;this.src='${fallback}'" style="width:100%;height:150px;object-fit:cover;display:block" />`;
   }
-  return `
-    <svg viewBox="0 0 320 150" width="100%" height="150" style="display:block;background:#f1f5f9">
-      <circle cx="76" cy="108" r="26" fill="none" stroke="#1e293b" stroke-width="7"/>
-      <circle cx="244" cy="108" r="26" fill="none" stroke="#1e293b" stroke-width="7"/>
-      <path d="M76 108 L135 66 L195 66 L244 108 M135 66 L160 108 L195 66 M120 62 L152 54 L208 60" fill="none" stroke="${item.color || '#149777'}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="16" y="24" fill="#0f172a" font-size="12" font-weight="700" font-family="sans-serif">${item.brand}</text>
-    </svg>`;
+  return `<img src="${fallback}" alt="${item.title}" style="width:100%;height:150px;object-fit:cover;display:block" />`;
 }
 
 function resetHome() {
@@ -764,7 +773,7 @@ function renderBrands() {
   grid.style.display = showBrands ? "grid" : "none";
   if (!showBrands) return;
 
-  const catalog = allListings();
+  const catalog = allListings().filter(x => x.status !== "Pending");
   grid.innerHTML = BRANDS.map(b => {
     const count = catalog.filter(x => x.category === "Motorcycles & Scooters" && x.brandTile === b.name).length;
     return `
@@ -802,7 +811,7 @@ function getFiltered() {
   const cond = document.getElementById("conditionFilter").value;
   const sort = document.getElementById("sortFilter").value;
 
-  let list = allListings().filter(x => x.category === state.category);
+  let list = allListings().filter(x => x.category === state.category && x.status !== "Pending");
   if (state.brandTile) list = list.filter(x => x.brandTile === state.brandTile);
   if (region) list = list.filter(x => x.region === region);
   if (cond) list = list.filter(x => x.condition === cond);
@@ -924,20 +933,21 @@ function openDetail(id) {
   const item = allListings().find(x => x.id === id);
   if (!item) return;
   const images = getItemImages(item);
+  const fallback = fallbackBikeSvg(item.brand || "GhanaMoto", item.color || "#149777");
   const waMsg = encodeURIComponent(`Hi ${item.seller}, I saw your ${item.title} (GH₵ ${item.price.toLocaleString()}) on GhanaMoto.`);
 
   const galleryHtml = images.length
     ? `
-      <img id="galleryHero" class="gallery-hero" src="${images[0]}" alt="${item.title}" />
+      <img id="galleryHero" class="gallery-hero" src="${images[0]}" onerror="this.onerror=null;this.src='${fallback}'" alt="${item.title}" />
       ${images.length > 1 ? `
         <div class="gallery-thumbs">
           ${images.map((src, idx) =>
-            `<img class="gallery-thumb ${idx === 0 ? "active" : ""}" src="${src}" alt="Photo ${idx + 1}" onclick="selectGalleryPhoto('${src}', this)" />`
+            `<img class="gallery-thumb ${idx === 0 ? "active" : ""}" src="${src}" onerror="this.onerror=null;this.src='${fallback}'" alt="Photo ${idx + 1}" onclick="selectGalleryPhoto('${src}', this)" />`
           ).join("")}
         </div>
       ` : ""}
     `
-    : svgArtwork(item);
+    : `<img id="galleryHero" class="gallery-hero" src="${fallback}" alt="${item.title}" />`;
 
   openModal(`
     <div class="modal-head">
@@ -1144,7 +1154,7 @@ async function createAd(e) {
     const row = Array.isArray(inserted) ? inserted[0] : payload;
     remoteListings.unshift(mapRemoteRow(row));
     lastDbError = "";
-    document.getElementById("dbStatus").textContent = `Live DB (${remoteListings.length})`;
+    document.getElementById("dbStatus").textContent = `Live DB (${remoteListings.filter(x => x.status !== "Pending").length})`;
   } catch (err) {
     lastDbError = err.message || "Insert failed";
     document.getElementById("dbStatus").textContent = `Err: ${lastDbError}`;
@@ -1188,7 +1198,7 @@ function openDrawer(tab) {
       <div class="modal-head"><h2>Live & My Ads (${mine.length})</h2><button class="close-x" onclick="closeModal()">✕</button></div>
       ${mine.length ? mine.map(a => `
         <div class="list-item">
-          <div><strong>${a.title}</strong><div class="meta">GH₵ ${a.price.toLocaleString()} • ${a.isRemote ? "Supabase DB" : "Local"}</div></div>
+          <div><strong>${a.title}</strong><div class="meta">GH₵ ${a.price.toLocaleString()} • ${a.status} • ${a.isRemote ? "Supabase DB" : "Local"}</div></div>
         </div>
       `).join("") : `<p class="meta">No custom ads yet. Click + POST AD.</p>`}
     `);
