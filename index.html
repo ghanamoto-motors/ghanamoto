@@ -1,99 +1,103 @@
 <script>
-(() => {
-  const OFFER_FORM_SELECTOR = '#makeOfferForm, [data-offer-form]';
-  const AMOUNT_SELECTOR = '#offerAmount, [name="offer_amount"], [name="amount"]';
-  const MESSAGE_SELECTOR = '#offerMessage, [name="offer_message"], [name="message"]';
-  const STATUS_SELECTOR = '#offerStatus, [data-offer-status]';
+(function () {
+  var OFFER_FORM_SELECTOR = '#makeOfferForm, [data-offer-form]';
+  var AMOUNT_SELECTOR = '#offerAmount, [name="offer_amount"], [name="amount"]';
+  var MESSAGE_SELECTOR = '#offerMessage, [name="offer_message"], [name="message"]';
+  var STATUS_SELECTOR = '#offerStatus, [data-offer-status]';
+  var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-  function getOfferStatusEl(form) {
-    return (
-      form.querySelector(STATUS_SELECTOR) ||
-      document.querySelector(STATUS_SELECTOR)
-    );
+  function findClient() {
+    var candidates = [window.supabaseClient, window.sb, window.db, window.supabase];
+    for (var i = 0; i < candidates.length; i++) {
+      var c = candidates[i];
+      if (c && typeof c.from === 'function') return c;
+    }
+    return null;
   }
 
-  function setOfferStatus(form, text, isError = false) {
-    const el = getOfferStatusEl(form);
+  function findStatusEl(form) {
+    return form.querySelector(STATUS_SELECTOR) || document.querySelector(STATUS_SELECTOR);
+  }
+
+  function showStatus(form, msg, isError) {
+    var el = findStatusEl(form);
     if (el) {
-      el.textContent = text;
+      el.textContent = msg;
       el.style.color = isError ? '#b91c1c' : '#047857';
       return;
     }
-    if (isError) {
-      alert(text);
-    }
+    if (isError) alert(msg);
   }
 
-  function resolveListingId(form) {
-    const candidate =
-      form.dataset.listingId ||
-      window.activeListing?.id ||
-      window.selectedListing?.id ||
+  function getListingId(form) {
+    var activeDom = document.querySelector('[data-active-listing-id]');
+    var raw =
+      (form.dataset && form.dataset.listingId) ||
+      (window.activeListing && window.activeListing.id) ||
+      (window.selectedListing && window.selectedListing.id) ||
       window.currentListingId ||
-      document.querySelector('[data-active-listing-id]')?.dataset.activeListingId ||
-      null;
-
-    if (!candidate) return null;
-    const uuidRegex =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    return uuidRegex.test(String(candidate).trim()) ? String(candidate).trim() : null;
+      (activeDom && activeDom.dataset && activeDom.dataset.activeListingId) ||
+      '';
+    raw = String(raw).trim();
+    return UUID_RE.test(raw) ? raw : null;
   }
 
-  function getSupabaseClient() {
-    return window.supabaseClient || window.sb || window.supabase || null;
-  }
-
-  document.addEventListener('submit', async (event) => {
-    const form = event.target.closest(OFFER_FORM_SELECTOR);
+  document.addEventListener('submit', function (event) {
+    var form = event.target && event.target.closest ? event.target.closest(OFFER_FORM_SELECTOR) : null;
     if (!form) return;
 
     event.preventDefault();
+    event.stopImmediatePropagation();
 
-    const client = getSupabaseClient();
-    if (!client || typeof client.from !== 'function') {
-      setOfferStatus(form, 'Database connection not ready.', true);
+    var client = findClient();
+    if (!client) {
+      showStatus(form, 'Connection not ready. Refresh and try again.', true);
       return;
     }
 
-    const amountInput = form.querySelector(AMOUNT_SELECTOR);
-    const messageInput = form.querySelector(MESSAGE_SELECTOR);
-    const submitBtn = form.querySelector('button[type="submit"]');
+    var amountInput = form.querySelector(AMOUNT_SELECTOR);
+    var messageInput = form.querySelector(MESSAGE_SELECTOR);
+    var submitBtn = form.querySelector('button[type="submit"]');
 
-    const rawAmount = amountInput ? amountInput.value : '';
-    const amount = Number(String(rawAmount).replace(/[^0-9.]/g, ''));
+    var rawAmount = amountInput ? amountInput.value : '';
+    var amount = Number(String(rawAmount).replace(/[^0-9.]/g, ''));
 
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setOfferStatus(form, 'Enter a valid offer amount in GH₵.', true);
-      amountInput?.focus();
+    if (!isFinite(amount) || amount <= 0) {
+      showStatus(form, 'Enter a valid offer amount.', true);
+      if (amountInput && amountInput.focus) amountInput.focus();
       return;
     }
 
-    const payload = {
-      listing_id: resolveListingId(form),
-      amount,
-      message: (messageInput?.value || '').trim() || null
+    var messageVal = messageInput ? String(messageInput.value || '').trim() : '';
+    var payload = {
+      listing_id: getListingId(form),
+      amount: amount,
+      message: messageVal ? messageVal : null
     };
 
     if (submitBtn) submitBtn.disabled = true;
-    setOfferStatus(form, 'Sending offer...', false);
+    showStatus(form, 'Sending offer...', false);
 
-    try {
-      const { error } = await client.from('offers').insert(payload);
-
-      if (error) {
-        console.error('Make Offer insert failed:', error, payload);
-        setOfferStatus(form, error.message || 'Could not send offer.', true);
-        return;
-      }
-
-      form.reset();
-      setOfferStatus(form, 'Offer sent to seller.', false);
-    } catch (err) {
-      console.error('Make Offer unexpected error:', err);
-      setOfferStatus(form, 'Network error while sending offer.', true);
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
-    }
-  });
+    client
+      .from('offers')
+      .insert(payload)
+      .then(function (res) {
+        var error = res && res.error;
+        if (error) {
+          console.error('Make Offer failed:', error, payload);
+          showStatus(form, error.message || 'Could not send offer.', true);
+          return;
+        }
+        form.reset();
+        showStatus(form, 'Offer sent.', false);
+      })
+      .catch(function (err) {
+        console.error('Make Offer error:', err);
+        showStatus(form, 'Network error while sending offer.', true);
+      })
+      .finally(function () {
+        if (submitBtn) submitBtn.disabled = false;
+      });
+  }, true);
 })();
 </script>
