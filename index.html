@@ -114,7 +114,6 @@
     .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; }
     .btn-accent { background: var(--accent); color: #111827; font-weight: 800; }
     .btn-brand { background: var(--brand); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
 
     main { max-width: 1120px; margin: 0 auto; padding: 14px; }
@@ -403,14 +402,7 @@
       background: #e5e7eb;
       color: #111827;
     }
-    .status-pill.active { background: #dcfce7; color: #166534; }
     .status-pill.sold { background: #fee2e2; color: #991b1b; }
-    .admin-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
   </style>
 </head>
 <body>
@@ -429,7 +421,6 @@
       <button class="btn btn-ghost" onclick="openDrawer('saved')">Saved (<span id="savedCount">0</span>)</button>
       <button class="btn btn-ghost" onclick="openDrawer('offers')">Offers (<span id="offersCount">0</span>)</button>
       <button class="btn btn-ghost" onclick="openDrawer('myads')">My Ads (<span id="myAdsCount">0</span>)</button>
-      <button class="btn btn-ghost" onclick="openAdminGate()">Admin</button>
       <button class="btn btn-accent" onclick="openPostAd()">+ POST AD</button>
     </div>
   </div>
@@ -499,14 +490,9 @@ const STORAGE_BUCKET = "listing-photos";
 const MAX_PHOTOS = 6;
 const PAYSTACK_CHECKOUT_ENDPOINT = ""; // Optional: set Supabase Edge Function URL for in-site Paystack
 const WHATSAPP_SELLER_NUMBER = "15814047620";
-const ADMIN_PIN = "1010";
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 let lastDbError = "";
-let adminUnlocked = false;
-let adminCurrentTab = "listings";
-let adminOffersCache = [];
-let adminReportsCache = [];
 
 const CATEGORIES = ["Motorcycles & Scooters", "Cars", "Trucks, Vans & Tricycles", "Spare Parts"];
 
@@ -1305,187 +1291,6 @@ async function createAd(e) {
   closeModal();
   state.category = payload.category;
   render();
-}
-
-function openAdminGate() {
-  if (adminUnlocked) {
-    openAdminPanel(adminCurrentTab);
-    return;
-  }
-  openModal(`
-    <div class="modal-head"><h2>Seller Admin Access</h2><button class="close-x" onclick="closeModal()">✕</button></div>
-    <form onsubmit="unlockAdmin(event)">
-      <div class="field">
-        <label>Enter Admin PIN</label>
-        <input type="password" id="adminPinInput" inputmode="numeric" placeholder="••••" required autofocus />
-      </div>
-      <p id="adminPinErr" class="meta" style="color:#dc2626;margin:4px 0 10px"></p>
-      <button type="submit" class="btn btn-brand">Unlock Panel</button>
-    </form>
-  `);
-}
-
-function unlockAdmin(e) {
-  e.preventDefault();
-  const val = (document.getElementById("adminPinInput")?.value || "").trim();
-  if (val !== ADMIN_PIN) {
-    document.getElementById("adminPinErr").textContent = "Wrong PIN.";
-    return;
-  }
-  adminUnlocked = true;
-  openAdminPanel("listings");
-}
-
-function lockAdmin() {
-  adminUnlocked = false;
-  closeModal();
-}
-
-async function openAdminPanel(tab = "listings") {
-  adminCurrentTab = tab;
-  openModal(`
-    <div class="modal-head">
-      <h2>Seller Admin Panel</h2>
-      <div style="display:flex;gap:6px">
-        <button class="btn btn-outline" onclick="openAdminPanel('${tab}')">Refresh</button>
-        <button class="btn btn-outline" onclick="lockAdmin()">Lock</button>
-        <button class="close-x" onclick="closeModal()">✕</button>
-      </div>
-    </div>
-    <div class="admin-tabs">
-      <button class="btn ${tab === "listings" ? "btn-brand" : "btn-outline"}" onclick="openAdminPanel('listings')">Listings</button>
-      <button class="btn ${tab === "offers" ? "btn-brand" : "btn-outline"}" onclick="openAdminPanel('offers')">Offers</button>
-      <button class="btn ${tab === "reports" ? "btn-brand" : "btn-outline"}" onclick="openAdminPanel('reports')">Reports</button>
-    </div>
-    <div id="adminBody"><p class="meta">Loading...</p></div>
-  `);
-
-  const body = document.getElementById("adminBody");
-
-  if (tab === "listings") {
-    const items = allListings();
-    if (!items.length) {
-      body.innerHTML = `<p class="meta">No listings found.</p>`;
-      return;
-    }
-    body.innerHTML = items.map(item => {
-      const isSold = item.status === "Sold";
-      return `
-        <div class="list-item">
-          <div style="flex:1 1 220px">
-            <strong>${item.title}</strong>
-            <div class="meta">GH₵ ${item.price.toLocaleString()} • ${item.region} • ${item.isRemote ? "Supabase" : "Local"}</div>
-            <span class="status-pill ${isSold ? "sold" : "active"}">${item.status}</span>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="btn ${isSold ? "btn-brand" : "btn-accent"}" onclick="adminToggleSold('${item.id}', '${isSold ? "Active" : "Sold"}')">
-              ${isSold ? "Mark Active" : "Mark Sold"}
-            </button>
-            <button class="btn btn-danger" onclick="adminDeleteListing('${item.id}')">Delete</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-    return;
-  }
-
-  if (tab === "offers") {
-    try {
-      adminOffersCache = await restRequest("offers?select=*&order=created_at.desc");
-    } catch (err) {
-      body.innerHTML = `<div class="safety-box">Could not load offers from Supabase: ${err.message}</div>`;
-      return;
-    }
-    if (!adminOffersCache.length) {
-      body.innerHTML = `<p class="meta">No offers in Supabase yet.</p>`;
-      return;
-    }
-    body.innerHTML = adminOffersCache.map(o => {
-      const listing = allListings().find(x => x.id === o.listing_id);
-      const created = o.created_at ? new Date(o.created_at).toLocaleString() : "";
-      return `
-        <div class="list-item">
-          <div style="flex:1 1 240px">
-            <strong>${listing ? listing.title : `Listing ${o.listing_id || ""}`}</strong>
-            <div class="meta">Offer: <strong>GH₵ ${Number(o.amount || 0).toLocaleString()}</strong> • ${created}</div>
-            ${o.message ? `<div class="meta">"${o.message}"</div>` : ""}
-            <div class="meta">Ref: ${o.payment_reference || "—"} • Method: ${o.payment_method || "—"} • Status: <strong>${o.payment_status || "offer_only"}</strong></div>
-          </div>
-        </div>
-      `;
-    }).join("");
-    return;
-  }
-
-  if (tab === "reports") {
-    try {
-      adminReportsCache = await restRequest("reports?select=*&order=created_at.desc");
-    } catch (err) {
-      body.innerHTML = `<div class="safety-box">Could not load reports from Supabase: ${err.message}</div>`;
-      return;
-    }
-    if (!adminReportsCache.length) {
-      body.innerHTML = `<p class="meta">No reports submitted.</p>`;
-      return;
-    }
-    body.innerHTML = adminReportsCache.map(r => {
-      const listing = allListings().find(x => x.id === r.listing_id);
-      const created = r.created_at ? new Date(r.created_at).toLocaleString() : "";
-      return `
-        <div class="list-item">
-          <div>
-            <strong>${listing ? listing.title : `Listing ${r.listing_id || ""}`}</strong>
-            <div class="meta">Reason: ${r.reason} • ${created}</div>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-}
-
-async function adminToggleSold(id, nextStatus) {
-  const item = allListings().find(x => x.id === id);
-  if (!item) return;
-
-  if (item.isRemote) {
-    try {
-      await restRequest(`listings?id=eq.${encodeURIComponent(id)}`, {
-        method: "PATCH",
-        headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ status: nextStatus })
-      });
-    } catch (err) {
-      alert(`Could not update status in Supabase: ${err.message}`);
-      return;
-    }
-  }
-
-  item.status = nextStatus;
-  saveState();
-  render();
-  openAdminPanel("listings");
-}
-
-async function adminDeleteListing(id) {
-  if (!confirm("Delete this listing permanently?")) return;
-  const remoteIdx = remoteListings.findIndex(x => x.id === id);
-  if (remoteIdx !== -1) {
-    try {
-      await restRequest(`listings?id=eq.${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        headers: { Prefer: "return=minimal" }
-      });
-      remoteListings.splice(remoteIdx, 1);
-    } catch (err) {
-      alert(`Could not delete from Supabase: ${err.message}`);
-      return;
-    }
-  } else {
-    state.userAds = state.userAds.filter(x => x.id !== id);
-    saveState();
-  }
-  render();
-  openAdminPanel("listings");
 }
 
 function openDrawer(tab) {
