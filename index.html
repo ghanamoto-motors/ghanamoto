@@ -158,7 +158,7 @@
       background: #fff;
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 14px 10px;
+      padding: 12px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -171,7 +171,18 @@
       border-color: var(--brand);
       background: var(--brand-light);
     }
-    .brand-icon { width: 34px; height: 34px; display: grid; place-items: center; margin-bottom: 2px; }
+    .brand-icon {
+      width: 62px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 2px;
+    }
+    .brand-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
     .brand-title { font-size: 0.92rem; font-weight: 800; color: var(--text); }
     .brand-count { font-size: 0.78rem; color: var(--muted); }
 
@@ -432,14 +443,82 @@ const CATEGORIES = [
 ];
 
 const BRAND_TILES = [
-  { name: "Sonlink", color: "#0f765d", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#0f765d" stroke-width="2.2"><path d="M5 9l9-4 9 4-9 4-9-4z"/><path d="M5 14l9 4 9-4"/><path d="M5 19l9 4 9-4"/></svg>` },
-  { name: "Tricycle", color: "#4b5563", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#4b5563" stroke-width="2.2"><circle cx="8" cy="20" r="3.5"/><circle cx="20" cy="20" r="3.5"/><circle cx="14" cy="9" r="3"/><path d="M14 12l-5 6M14 12l5 6"/></svg>` },
-  { name: "Honda", color: "#dc2626", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#dc2626" stroke-width="2.4"><rect x="6" y="6" width="16" height="16" rx="3"/><path d="M10 14h8M10 10v8M18 10v8"/></svg>` },
-  { name: "Yamaha", color: "#1d4ed8", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#1d4ed8" stroke-width="2.2"><circle cx="14" cy="14" r="9"/><path d="M14 5v9m0 0l7 5m-7-5l-7 5"/></svg>` },
-  { name: "Apsonic", color: "#149777", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#149777" stroke-width="2.4"><path d="M14 4L23 22H5L14 4z"/></svg>` },
-  { name: "Royal", color: "#7c3aed", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#7c3aed" stroke-width="2.2"><path d="M5 20l2-10 7 5 7-5 2 10H5z"/></svg>` },
-  { name: "Haojue", color: "#b91c1c", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#b91c1c" stroke-width="2.2"><path d="M14 4l9 7-3.5 12h-11L5 11l9-7z"/><path d="M14 10v8M10.5 14h7"/></svg>` },
-  { name: "Other", color: "#374151", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#374151" stroke-width="2.2"><circle cx="14" cy="14" r="9"/><path d="M14 10v8M10 14h8"/></svg>` }
+  {
+    name: "Sonlink",
+    icon: `<svg viewBox="0 0 80 44" aria-hidden="true">
+      <path d="M6 12l24 6-4 5-16-4zM8 20l19 4-3 4-13-3zM13 27l13 2-2 3-9-1z" fill="#9ca3af" stroke="#374151" stroke-width="1"/>
+      <path d="M74 12l-24 6 4 5 16-4zM72 20l-19 4 3 4 13-3zM67 27l-13 2 2 3 9-1z" fill="#9ca3af" stroke="#374151" stroke-width="1"/>
+      <circle cx="40" cy="22" r="12" fill="#e5e7eb" stroke="#374151" stroke-width="2"/>
+      <path d="M40 7l6 17-6 11-6-11z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>
+      <circle cx="40" cy="22" r="3" fill="#fff"/>
+    </svg>`
+  },
+  {
+    name: "Tricycle",
+    icon: `<svg viewBox="0 0 80 48" aria-hidden="true">
+      <circle cx="40" cy="18" r="10" fill="#149777" stroke="#0f4c3a" stroke-width="1.8" stroke-dasharray="4 2"/>
+      <circle cx="40" cy="18" r="4.5" fill="#f59e0b" stroke="#0f4c3a" stroke-width="1.5"/>
+      <circle cx="20" cy="34" r="8" fill="none" stroke="#149777" stroke-width="3.5"/>
+      <circle cx="60" cy="34" r="8" fill="none" stroke="#149777" stroke-width="3.5"/>
+      <path d="M20 34h16l10-12h8l6 12" fill="none" stroke="#0f4c3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M26 26h14l6 8H30z" fill="#f59e0b"/>
+    </svg>`
+  },
+  {
+    name: "Honda",
+    icon: `<svg viewBox="0 0 80 44" aria-hidden="true">
+      <path d="M12 30L68 8c-2 6-8 10-16 12L15 33z" fill="#d1d5db" stroke="#374151" stroke-width="1.4"/>
+      <path d="M16 33l44-11c-3 5-8 8-15 10L19 36z" fill="#9ca3af" stroke="#374151" stroke-width="1.4"/>
+      <path d="M21 36l32-7c-3 4-7 6-13 8L24 39z" fill="#e5e7eb" stroke="#374151" stroke-width="1.4"/>
+      <path d="M18 39h44" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    name: "Yamaha",
+    icon: `<svg viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="19" fill="#f3f4f6" stroke="#b91c1c" stroke-width="2.6"/>
+      <circle cx="24" cy="24" r="15.5" fill="none" stroke="#b91c1c" stroke-width="1.4"/>
+      <path d="M24 9v15m0 0l13 7.5M24 24L11 31.5" stroke="#b91c1c" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M21 11l3-3 3 3M34 32l4 1-1-4M14 32l-4 1 1-4" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`
+  },
+  {
+    name: "Apsonic",
+    icon: `<svg viewBox="0 0 80 48" aria-hidden="true">
+      <path d="M40 4l22 10v14c0 9-10 14-22 17-12-3-22-8-22-17V14z" fill="#15803d" stroke="#14532d" stroke-width="1.6"/>
+      <path d="M40 9l16 7v11c0 6-7 10-16 13-9-3-16-7-16-13V16z" fill="#16a34a" stroke="#fff" stroke-width="1.8"/>
+      <rect x="10" y="18" width="60" height="12" rx="2" fill="#fff"/>
+      <text x="40" y="27.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#111827" font-family="system-ui,sans-serif">APSONIC</text>
+    </svg>`
+  },
+  {
+    name: "Royal",
+    icon: `<svg viewBox="0 0 80 48" aria-hidden="true">
+      <path d="M18 30l4-14 10 8 8-14 8 14 10-8 4 14z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.4" stroke-linejoin="round"/>
+      <circle cx="40" cy="8" r="2.5" fill="#b91c1c"/>
+      <circle cx="21" cy="14" r="2" fill="#b91c1c"/>
+      <circle cx="59" cy="14" r="2" fill="#b91c1c"/>
+      <rect x="18" y="30" width="44" height="6" rx="2" fill="#991b1b"/>
+      <text x="40" y="35" text-anchor="middle" font-size="5" font-weight="800" fill="#fff" font-family="system-ui,sans-serif" letter-spacing="0.8">ROYAL</text>
+      <text x="40" y="45" text-anchor="middle" font-size="8.5" font-weight="900" fill="#b91c1c" font-family="system-ui,sans-serif">ROYAL</text>
+    </svg>`
+  },
+  {
+    name: "Haojue",
+    icon: `<svg viewBox="0 0 80 48" aria-hidden="true">
+      <path d="M23 6h9l5 16 5-16h9l-9 26h-10z" fill="#dc2626"/>
+      <path d="M35 6h5l4 15-4 11h-5l4-11z" fill="#b91c1c"/>
+      <text x="40" y="44" text-anchor="middle" font-size="11" font-weight="900" fill="#1e40af" font-family="system-ui,sans-serif">Haojue</text>
+    </svg>`
+  },
+  {
+    name: "Dayun",
+    icon: `<svg viewBox="0 0 80 48" aria-hidden="true">
+      <path d="M12 10l42 4c8 1 12 6 10 13-2 6-8 10-16 10H24l6-12H16z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M20 14l26 2c5 1 7 4 6 8-1 4-4 6-9 6H31l4-8H22z" fill="#fff"/>
+      <text x="40" y="45" text-anchor="middle" font-size="9.5" font-weight="900" fill="#b91c1c" font-family="system-ui,sans-serif">DAYUN</text>
+    </svg>`
+  }
 ];
 
 let allListings = [];
@@ -505,9 +584,6 @@ function renderBrandGrid(basePool) {
   grid.innerHTML = BRAND_TILES.map(tile => {
     const count = basePool.filter(item => {
       const b = String(item.brand_tile || item.brand || "").toLowerCase();
-      if (tile.name === "Other") {
-        return !BRAND_TILES.some(t => t.name !== "Other" && b === t.name.toLowerCase());
-      }
       return b === tile.name.toLowerCase();
     }).length;
     const isActive = selectedBrand === tile.name;
@@ -682,11 +758,7 @@ function renderAll() {
     if (region && item.region !== region) return false;
     if (selectedBrand) {
       const b = String(item.brand_tile || item.brand || "").toLowerCase();
-      if (selectedBrand === "Other") {
-        if (BRAND_TILES.some(t => t.name !== "Other" && b === t.name.toLowerCase())) return false;
-      } else if (b !== selectedBrand.toLowerCase()) {
-        return false;
-      }
+      if (b !== selectedBrand.toLowerCase()) return false;
     }
     if (q) {
       const hay = `${item.title || ""} ${item.brand_tile || ""} ${item.brand || ""} ${item.region || ""} ${item.condition || ""}`.toLowerCase();
