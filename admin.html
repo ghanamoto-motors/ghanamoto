@@ -7,46 +7,169 @@
   <meta name="robots" content="noindex, nofollow" />
   <style>
     :root {
-      --brand: #149777; --brand-dark: #0f765d; --accent: #f59e0b;
-      --bg: #f4f6f7; --card: #fff; --text: #111827; --muted: #6b7280;
-      --border: #e5e7eb; --danger: #dc2626; --radius: 12px;
+      --brand: #149777;
+      --brand-dark: #0f765d;
+      --accent: #f59e0b;
+      --bg: #f4f6f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --radius: 12px;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 56px; }
-    header { position: sticky; top: 0; z-index: 20; background: var(--brand); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 56px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--brand);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
     .logo { font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
     .badge { background: var(--accent); color: #111827; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; }
     main { max-width: 1040px; margin: 18px auto; padding: 0 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
     .stat-num { font-size: 1.35rem; font-weight: 800; color: var(--brand-dark); margin-top: 2px; }
-    .btn { border: none; border-radius: 8px; padding: 8px 13px; font-weight: 600; font-size: 0.85rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-brand { background: var(--brand); color: #fff; }
     .btn-accent { background: var(--accent); color: #111827; font-weight: 700; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .list-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: #fafafa; }
-    .thumb { width: 72px; height: 58px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: #eef2f3; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .filters input, .filters select {
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fafafa;
+    }
+    .thumb {
+      width: 72px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #eef2f3;
+      flex: 0 0 auto;
+    }
     .meta { font-size: 0.8rem; color: var(--muted); }
-    .status-pill { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-top: 4px; background: #e5e7eb; color: #111827; }
+    .status-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 4px;
+      background: #e5e7eb;
+      color: #111827;
+    }
     .status-pill.active, .status-pill.paid, .status-pill.accepted { background: #dcfce7; color: #166534; }
     .status-pill.sold, .status-pill.declined { background: #fee2e2; color: #991b1b; }
     .status-pill.offer_only, .status-pill.pending_verification { background: #fef3c7; color: #92400e; }
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
     .field label { font-size: 0.8rem; font-weight: 700; color: #374151; }
-    .field input, .field select, .field textarea { border: 1px solid #d1d5db; border-radius: 8px; padding: 9px 11px; font-size: 0.92rem; font-family: inherit; }
+    .field input, .field select, .field textarea {
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
     .err { color: var(--danger); font-size: 0.85rem; margin-bottom: 10px; }
-    .overlay { position: fixed; inset: 0; background: rgba(17,24,39,0.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 40; }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17,24,39,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 40;
+    }
     .overlay.open { display: flex; }
-    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 700px; max-height: 90vh; overflow-y: auto; padding: 18px; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 700px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+    }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-head h2 { margin: 0; font-size: 1.15rem; }
     .close-x { background: #f3f4f6; border: none; width: 34px; height: 34px; border-radius: 999px; font-size: 1.1rem; cursor: pointer; }
+    .preview-strip { display: flex; gap: 8px; overflow-x: auto; margin-top: 6px; }
+    .preview-strip img { width: 76px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
   </style>
 </head>
 <body>
@@ -76,9 +199,11 @@
     <div class="stats">
       <div class="stat-box"><div class="meta">Active</div><div class="stat-num" id="statActive">0</div></div>
       <div class="stat-box"><div class="meta">Sold</div><div class="stat-num" id="statSold">0</div></div>
+      <div class="stat-box"><div class="meta">Active Value (GH₵)</div><div class="stat-num" id="statValue">0</div></div>
       <div class="stat-box"><div class="meta">Offers</div><div class="stat-num" id="statOffers">0</div></div>
       <div class="stat-box"><div class="meta">Reports</div><div class="stat-num" id="statReports">0</div></div>
     </div>
+
     <div class="card">
       <div class="toolbar">
         <div class="tabs">
@@ -101,15 +226,21 @@
 const SUPABASE_URL = "https://axijqioscswnygojbpmn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NFBKF7ritSSSJnRnUuwYHw_t97aMmBR";
 const STORAGE_BUCKET = "listing-photos";
+const MAX_PHOTOS = 6;
 const WHATSAPP_SELLER_NUMBER = "15814047620";
 const ADMIN_PIN = "1010";
 
 const CATEGORIES = ["Motorcycles & Scooters", "Cars", "Trucks, Vans & Tricycles", "Spare Parts"];
 const BRANDS = ["Sonlink", "Tricycle", "Honda", "Yamaha", "Apsonic", "Royal", "Haojue", "Other"];
 const CONDITIONS = ["Brand New", "Foreign Used", "Ghana Used"];
-const REGIONS = ["Greater Accra", "Ashanti (Kumasi)", "Western (Takoradi)", "Northern (Tamale)", "Central (Cape Coast)", "Eastern (Koforidua)", "Volta (Ho)", "Bono (Sunyani)"];
+const REGIONS = [
+  "Greater Accra", "Ashanti (Kumasi)", "Western (Takoradi)",
+  "Northern (Tamale)", "Central (Cape Coast)", "Eastern (Koforidua)",
+  "Volta (Ho)", "Bono (Sunyani)"
+];
 
 let listings = [], offers = [], reports = [], currentTab = "listings";
+let listingSearch = "", listingStatusFilter = "", offerStatusFilter = "";
 
 async function restRequest(path, options = {}) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -123,8 +254,12 @@ async function restRequest(path, options = {}) {
   });
   const text = await res.text();
   let data = null;
-  if (text) { try { data = JSON.parse(text); } catch { data = { message: text }; } }
-  if (!res.ok) throw new Error((data && (data.message || data.error_description)) || text || `HTTP ${res.status}`);
+  if (text) {
+    try { data = JSON.parse(text); } catch { data = { message: text }; }
+  }
+  if (!res.ok) {
+    throw new Error((data && (data.message || data.error_description)) || text || `HTTP ${res.status}`);
+  }
   return data;
 }
 
@@ -133,10 +268,17 @@ async function uploadPhoto(file) {
   const filePath = `ads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "jpg"}`;
   const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${filePath}`, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": file.type || "image/jpeg", "x-upsert": "true" },
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": file.type || "image/jpeg",
+      "x-upsert": "true"
+    },
     body: file
   });
-  if (!res.ok) throw new Error(`Photo upload failed: ${await res.text()}`);
+  if (!res.ok) {
+    throw new Error(`Photo upload failed: ${await res.text()}`);
+  }
   return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${filePath}`;
 }
 
@@ -144,12 +286,20 @@ function parseImages(raw) {
   if (!raw) return [];
   if (Array.isArray(raw)) return raw.filter(Boolean);
   const s = String(raw).trim();
-  if (s.startsWith("[")) { try { const p = JSON.parse(s); return Array.isArray(p) ? p.filter(Boolean) : [s]; } catch { return [s]; } }
+  if (s.startsWith("[")) {
+    try { const p = JSON.parse(s); return Array.isArray(p) ? p.filter(Boolean) : [s]; }
+    catch { return [s]; }
+  }
   return [s];
 }
 
-function openModal(html) { document.getElementById("modalContent").innerHTML = html; document.getElementById("overlay").classList.add("open"); }
-function closeModal() { document.getElementById("overlay").classList.remove("open"); }
+function openModal(html) {
+  document.getElementById("modalContent").innerHTML = html;
+  document.getElementById("overlay").classList.add("open");
+}
+function closeModal() {
+  document.getElementById("overlay").classList.remove("open");
+}
 
 function unlock(e) {
   e.preventDefault();
@@ -175,80 +325,175 @@ function lockPanel() {
   document.getElementById("loginCard").style.display = "block";
 }
 
+function updateStats() {
+  const active = listings.filter(x => x.status !== "Sold");
+  const sold = listings.filter(x => x.status === "Sold");
+  const activeValue = active.reduce((sum, x) => sum + (Number(x.price) || 0), 0);
+  document.getElementById("statActive").textContent = active.length;
+  document.getElementById("statSold").textContent = sold.length;
+  document.getElementById("statValue").textContent = activeValue.toLocaleString();
+  document.getElementById("statOffers").textContent = offers.length;
+  document.getElementById("statReports").textContent = reports.length;
+}
+
 async function loadAll() {
   const el = document.getElementById("content");
   el.innerHTML = `<p class="meta">Loading...</p>`;
-  try {
-    [listings, offers, reports] = await Promise.all([
-      restRequest("listings?select=*&order=created_at.desc"),
-      restRequest("offers?select=*&order=created_at.desc"),
-      restRequest("reports?select=*&order=created_at.desc")
-    ]);
-    listings = listings || []; offers = offers || []; reports = reports || [];
-    document.getElementById("statActive").textContent = listings.filter(x => x.status !== "Sold").length;
-    document.getElementById("statSold").textContent = listings.filter(x => x.status === "Sold").length;
-    document.getElementById("statOffers").textContent = offers.length;
-    document.getElementById("statReports").textContent = reports.length;
-    renderTab();
-  } catch (err) {
-    el.innerHTML = `<div class="err">Failed to load: ${err.message}</div>`;
+
+  const results = await Promise.allSettled([
+    restRequest("listings?select=*&order=created_at.desc"),
+    restRequest("offers?select=*&order=created_at.desc"),
+    restRequest("reports?select=*&order=created_at.desc")
+  ]);
+
+  const errors = [];
+  listings = results[0].status === "fulfilled" ? (results[0].value || []) : (errors.push(`listings: ${results[0].reason.message}`), []);
+  offers   = results[1].status === "fulfilled" ? (results[1].value || []) : (errors.push(`offers: ${results[1].reason.message}`), []);
+  reports  = results[2].status === "fulfilled" ? (results[2].value || []) : (errors.push(`reports: ${results[2].reason.message}`), []);
+
+  updateStats();
+  renderTab();
+
+  if (errors.length) {
+    el.insertAdjacentHTML("afterbegin", `<div class="err">Partial load error: ${errors.join(" | ")}</div>`);
   }
 }
 
 function switchTab(tab) {
   currentTab = tab;
   ["listings", "offers", "reports"].forEach(t => {
-    document.getElementById("tab" + t[0].toUpperCase() + t.slice(1)).className = t === tab ? "btn btn-brand" : "btn btn-outline";
+    document.getElementById("tab" + t[0].toUpperCase() + t.slice(1)).className =
+      t === tab ? "btn btn-brand" : "btn btn-outline";
   });
   renderTab();
 }
 
 function renderTab() {
   const el = document.getElementById("content");
+
   if (currentTab === "listings") {
-    el.innerHTML = listings.map(item => {
+    const filtered = listings.filter(x => {
+      if (listingStatusFilter && (x.status || "Active") !== listingStatusFilter) return false;
+      if (listingSearch) {
+        const q = listingSearch.toLowerCase();
+        return String(x.title || "").toLowerCase().includes(q)
+          || String(x.region || "").toLowerCase().includes(q)
+          || String(x.brand_tile || "").toLowerCase().includes(q);
+      }
+      return true;
+    });
+
+    const controls = `
+      <div class="filters">
+        <input type="search" placeholder="Search title, brand, region..." value="${listingSearch.replace(/"/g, "&quot;")}" oninput="listingSearch=this.value;renderTab()" />
+        <select onchange="listingStatusFilter=this.value;renderTab()">
+          <option value="" ${!listingStatusFilter ? "selected" : ""}>All statuses</option>
+          <option value="Active" ${listingStatusFilter === "Active" ? "selected" : ""}>Active</option>
+          <option value="Sold" ${listingStatusFilter === "Sold" ? "selected" : ""}>Sold</option>
+          <option value="Pending" ${listingStatusFilter === "Pending" ? "selected" : ""}>Pending</option>
+        </select>
+      </div>
+    `;
+
+    if (!filtered.length) {
+      el.innerHTML = controls + `<p class="meta">No matching listings.</p>`;
+      return;
+    }
+
+    el.innerHTML = controls + filtered.map(item => {
       const isSold = item.status === "Sold";
       const imgs = parseImages(item.image_url);
-      return `<div class="list-item">
-        <div style="display:flex;gap:12px;align-items:center;flex:1 1 260px">
-          ${imgs[0] ? `<img class="thumb" src="${imgs[0]}" alt="" onerror="this.style.display='none'" />` : ""}
-          <div><strong>${item.title}</strong><div class="meta">GH₵ ${Number(item.price || 0).toLocaleString()} • ${item.region || ""}</div><span class="status-pill ${isSold ? "sold" : "active"}">${item.status || "Active"}</span></div>
+      return `
+        <div class="list-item">
+          <div style="display:flex;gap:12px;align-items:center;flex:1 1 260px">
+            ${imgs[0] ? `<img class="thumb" src="${imgs[0]}" alt="" onerror="this.style.display='none'" />` : ""}
+            <div>
+              <strong>${item.title}</strong>
+              <div class="meta">GH₵ ${Number(item.price || 0).toLocaleString()} • ${item.region || ""} • ${item.condition || ""} • ${item.engine || ""}</div>
+              <span class="status-pill ${isSold ? "sold" : "active"}">${item.status || "Active"}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline" onclick="openListingForm('${item.id}')">Edit</button>
+            <button class="btn ${isSold ? "btn-brand" : "btn-accent"}" onclick="setStatus('${item.id}','${isSold ? "Active" : "Sold"}')">
+              ${isSold ? "Mark Active" : "Mark Sold"}
+            </button>
+            <button class="btn btn-danger" onclick="delListing('${item.id}')">Delete</button>
+          </div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-outline" onclick="openListingForm('${item.id}')">Edit</button>
-          <button class="btn ${isSold ? "btn-brand" : "btn-accent"}" onclick="setStatus('${item.id}','${isSold ? "Active" : "Sold"}')">${isSold ? "Mark Active" : "Mark Sold"}</button>
-          <button class="btn btn-danger" onclick="delListing('${item.id}')">Delete</button>
-        </div>
-      </div>`;
-    }).join("") || `<p class="meta">No listings.</p>`;
-  } else if (currentTab === "offers") {
-    el.innerHTML = offers.map(o => {
+      `;
+    }).join("");
+    return;
+  }
+
+  if (currentTab === "offers") {
+    const filtered = offers.filter(o => !offerStatusFilter || (o.payment_status || "offer_only") === offerStatusFilter);
+    const controls = `
+      <div class="filters">
+        <select onchange="offerStatusFilter=this.value;renderTab()">
+          <option value="" ${!offerStatusFilter ? "selected" : ""}>All offer statuses</option>
+          <option value="offer_only" ${offerStatusFilter === "offer_only" ? "selected" : ""}>offer_only</option>
+          <option value="pending_verification" ${offerStatusFilter === "pending_verification" ? "selected" : ""}>pending_verification</option>
+          <option value="accepted" ${offerStatusFilter === "accepted" ? "selected" : ""}>accepted</option>
+          <option value="paid" ${offerStatusFilter === "paid" ? "selected" : ""}>paid</option>
+          <option value="declined" ${offerStatusFilter === "declined" ? "selected" : ""}>declined</option>
+        </select>
+      </div>
+    `;
+    if (!filtered.length) {
+      el.innerHTML = controls + `<p class="meta">No offers found.</p>`;
+      return;
+    }
+    el.innerHTML = controls + filtered.map(o => {
       const listing = listings.find(x => String(x.id) === String(o.listing_id));
       const status = o.payment_status || "offer_only";
-      return `<div class="list-item">
-        <div style="flex:1 1 260px">
-          <strong>${listing ? listing.title : `Listing ${o.listing_id || ""}`}</strong>
-          <div class="meta">GH₵ ${Number(o.amount || 0).toLocaleString()} • Ref: ${o.payment_reference || "—"}</div>
-          ${o.message ? `<div class="meta">"${o.message}"</div>` : ""}
-          <span class="status-pill ${status}">${status}</span>
+      const created = o.created_at ? new Date(o.created_at).toLocaleString() : "";
+      return `
+        <div class="list-item">
+          <div style="flex:1 1 260px">
+            <strong>${listing ? listing.title : `Listing ${o.listing_id || ""}`}</strong>
+            <div class="meta">GH₵ ${Number(o.amount || 0).toLocaleString()} • ${created} • Ref: ${o.payment_reference || "—"}</div>
+            ${o.message ? `<div class="meta">"${o.message}"</div>` : ""}
+            <span class="status-pill ${status}">${status}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-brand" onclick="setOfferStatus('${o.id}','accepted')">Accept</button>
+            <button class="btn btn-accent" onclick="setOfferStatus('${o.id}','paid')">Mark Paid</button>
+            <button class="btn btn-outline" onclick="setOfferStatus('${o.id}','declined')">Decline</button>
+          </div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn btn-brand" onclick="setOfferStatus('${o.id}','accepted')">Accept</button>
-          <button class="btn btn-accent" onclick="setOfferStatus('${o.id}','paid')">Mark Paid</button>
-          <button class="btn btn-outline" onclick="setOfferStatus('${o.id}','declined')">Decline</button>
-        </div>
-      </div>`;
-    }).join("") || `<p class="meta">No offers.</p>`;
-  } else {
-    el.innerHTML = reports.map(r => `<div class="list-item"><div><strong>${r.reason}</strong><div class="meta">Listing ID: ${r.listing_id}</div></div><button class="btn btn-danger" onclick="delReport('${r.id}')">Dismiss</button></div>`).join("") || `<p class="meta">No reports.</p>`;
+      `;
+    }).join("");
+    return;
   }
+
+  if (!reports.length) {
+    el.innerHTML = `<p class="meta">No reports submitted.</p>`;
+    return;
+  }
+  el.innerHTML = reports.map(r => {
+    const listing = listings.find(x => String(x.id) === String(r.listing_id));
+    const created = r.created_at ? new Date(r.created_at).toLocaleString() : "";
+    return `
+      <div class="list-item">
+        <div>
+          <strong>${listing ? listing.title : `Listing ${r.listing_id || ""}`}</strong>
+          <div class="meta">Reason: ${r.reason} • ${created}</div>
+        </div>
+        <button class="btn btn-danger" onclick="delReport('${r.id}')">Dismiss</button>
+      </div>
+    `;
+  }).join("");
 }
 
 function openListingForm(id = null) {
   const existing = id ? listings.find(x => String(x.id) === String(id)) : null;
   const existingImgs = existing ? parseImages(existing.image_url) : [];
   openModal(`
-    <div class="modal-head"><h2>${existing ? "Edit Listing" : "New Listing"}</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+    <div class="modal-head">
+      <h2>${existing ? "Edit Listing" : "New Listing"}</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
     <form onsubmit="saveListing(event, ${existing ? `'${existing.id}'` : "null"})">
       <div class="form-grid">
         <div class="field"><label>Category</label><select id="fCat">${CATEGORIES.map(c => `<option ${existing?.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
@@ -262,24 +507,41 @@ function openListingForm(id = null) {
         <div class="field"><label>Status</label><select id="fStatus">${["Active", "Sold", "Pending"].map(s => `<option ${(existing?.status || "Active") === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
         <div class="field"><label>WhatsApp</label><input id="fPhone" value="${(existing?.phone || WHATSAPP_SELLER_NUMBER).replace(/"/g, "&quot;")}" required /></div>
       </div>
-      <div class="field"><label>Upload Photos</label><input id="fFiles" type="file" accept="image/*" multiple /></div>
+      <div class="field">
+        <label>Upload Photos (up to ${MAX_PHOTOS})</label>
+        <input id="fFiles" type="file" accept="image/*" multiple onchange="previewFiles(this)" />
+        <div id="fPreview" class="preview-strip">${existingImgs.map(u => `<img src="${u}" alt="" />`).join("")}</div>
+      </div>
       <div class="field"><label>Image URLs (comma-separated)</label><input id="fUrls" value="${existingImgs.join(", ").replace(/"/g, "&quot;")}" /></div>
       <div id="fErr" class="err"></div>
-      <button class="btn btn-brand" type="submit">${existing ? "Save Changes" : "Publish Listing"}</button>
+      <button class="btn btn-brand" id="saveListingBtn" type="submit">${existing ? "Save Changes" : "Publish Listing"}</button>
     </form>
   `);
 }
 
+function previewFiles(input) {
+  const strip = document.getElementById("fPreview");
+  const files = Array.from(input.files || []).slice(0, MAX_PHOTOS);
+  if (!files.length) return;
+  strip.innerHTML = files.map(f => `<img src="${URL.createObjectURL(f)}" alt="" />`).join("");
+}
+
 async function saveListing(e, id) {
   e.preventDefault();
+  const btn = document.getElementById("saveListingBtn");
   const errEl = document.getElementById("fErr");
   errEl.textContent = "";
+  btn.disabled = true;
+  btn.textContent = "Saving...";
   try {
     const manualUrls = document.getElementById("fUrls").value.split(",").map(s => s.trim()).filter(Boolean);
-    const files = Array.from(document.getElementById("fFiles").files || []).slice(0, 6);
+    const files = Array.from(document.getElementById("fFiles").files || []).slice(0, MAX_PHOTOS);
     const uploaded = [];
-    for (const file of files) uploaded.push(await uploadPhoto(file));
-    const finalImgs = (files.length ? [...uploaded, ...manualUrls] : manualUrls).slice(0, 6);
+    for (let i = 0; i < files.length; i++) {
+      btn.textContent = `Uploading ${i + 1}/${files.length}...`;
+      uploaded.push(await uploadPhoto(files[i]));
+    }
+    const finalImgs = (files.length ? [...uploaded, ...manualUrls] : manualUrls).slice(0, MAX_PHOTOS);
     const brandTile = document.getElementById("fBrand").value;
     const payload = {
       category: document.getElementById("fCat").value,
@@ -298,33 +560,77 @@ async function saveListing(e, id) {
       image_url: finalImgs.length > 1 ? JSON.stringify(finalImgs) : (finalImgs[0] || null)
     };
     if (id) {
-      await restRequest(`listings?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(payload) });
+      await restRequest(`listings?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(payload)
+      });
     } else {
-      await restRequest("listings", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify([payload]) });
+      await restRequest("listings", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify([payload])
+      });
     }
     closeModal();
     await loadAll();
   } catch (err) {
     errEl.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = id ? "Save Changes" : "Publish Listing";
   }
 }
 
 async function setStatus(id, status) {
-  try { await restRequest(`listings?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status }) }); await loadAll(); }
-  catch (err) { alert(err.message); }
+  try {
+    await restRequest(`listings?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ status })
+    });
+    await loadAll();
+  } catch (err) {
+    alert(err.message);
+  }
 }
+
 async function delListing(id) {
   if (!confirm("Delete permanently?")) return;
-  try { await restRequest(`listings?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } }); await loadAll(); }
-  catch (err) { alert(err.message); }
+  try {
+    await restRequest(`listings?id=eq.${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: { Prefer: "return=minimal" }
+    });
+    await loadAll();
+  } catch (err) {
+    alert(err.message);
+  }
 }
+
 async function setOfferStatus(id, payment_status) {
-  try { await restRequest(`offers?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ payment_status }) }); await loadAll(); }
-  catch (err) { alert(err.message); }
+  try {
+    await restRequest(`offers?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ payment_status })
+    });
+    await loadAll();
+  } catch (err) {
+    alert(err.message);
+  }
 }
+
 async function delReport(id) {
-  try { await restRequest(`reports?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } }); await loadAll(); }
-  catch (err) { alert(err.message); }
+  try {
+    await restRequest(`reports?id=eq.${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: { Prefer: "return=minimal" }
+    });
+    await loadAll();
+  } catch (err) {
+    alert(err.message);
+  }
 }
 </script>
 </body>
