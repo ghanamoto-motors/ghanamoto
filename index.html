@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GhanaMoto — Motorcycles, Tricycles & Parts Marketplace</title>
+  <title>GhanaMoto — Motorcycles, Cars & Parts Marketplace</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -27,73 +27,200 @@
       color: var(--text);
       padding-bottom: 64px;
     }
-    header {
+
+    /* Top Emerald Header */
+    .hero-header {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 25;
       background: var(--brand);
       color: #fff;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      padding: 14px 16px 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
     }
-    .logo { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
-    .sub-tag { font-size: 0.78rem; opacity: 0.9; }
-    .btn {
+    .hero-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 11px; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-name { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    .pill-gh {
+      background: rgba(255,255,255,0.22);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+    .pill-live {
+      background: rgba(15, 118, 93, 0.9);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #ecfdf5;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .search-box input {
+      width: 100%;
       border: none;
-      border-radius: 8px;
-      padding: 8px 13px;
-      font-weight: 600;
-      font-size: 0.86rem;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    .quick-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill-btn {
+      border: 1px solid rgba(255,255,255,0.32);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .pill-btn.active { background: #fff; color: var(--brand-dark); border-color: #fff; }
+    .post-ad-btn {
+      background: var(--accent);
+      color: #111827;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      font-weight: 800;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-brand { background: var(--brand); color: #fff; }
-    .btn-accent { background: var(--accent); color: #111827; font-weight: 700; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; }
-    main { max-width: 1120px; margin: 18px auto; padding: 0 14px; }
-    .filter-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 16px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      align-items: center;
-    }
-    .filter-card input, .filter-card select {
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 0.9rem;
-      background: #fff;
-      width: 100%;
-    }
-    .toggle-row {
-      grid-column: 1 / -1;
+
+    main { max-width: 1120px; margin: 14px auto; padding: 0 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* Category Pills */
+    .cat-pills {
       display: flex;
-      justify-content: space-between;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .cat-pills::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex: 0 0 auto;
+      background: #fff;
+      color: var(--brand-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-pill.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
       align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
-      gap: 10px;
       font-size: 0.88rem;
       color: var(--muted);
+      padding: 2px 2px;
     }
-    .toggle-row label { display: inline-flex; align-items: center; gap: 6px; color: var(--text); cursor: pointer; }
+    .breadcrumb strong { color: var(--text); }
+
+    /* Brand Grid */
+    .brand-panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .brand-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .brand-tile {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .brand-tile.active {
+      border-color: var(--brand);
+      background: var(--brand-light);
+    }
+    .brand-icon { width: 34px; height: 34px; display: grid; place-items: center; margin-bottom: 2px; }
+    .brand-title { font-size: 0.92rem; font-weight: 800; color: var(--text); }
+    .brand-count { font-size: 0.78rem; color: var(--muted); }
+
+    /* Sub-filter Row */
+    .sub-filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    @media (max-width: 640px) {
+      .sub-filters { grid-template-columns: 1fr 1fr; }
+      .sold-toggle-wrap { grid-column: 1 / -1; justify-self: end; }
+    }
+    .sub-filters select {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      width: 100%;
+    }
+    .sold-toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .section-head h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .section-head span { font-size: 0.88rem; color: var(--muted); }
+
+    /* Listings Grid */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 14px;
     }
     .listing-card {
@@ -104,28 +231,41 @@
       display: flex;
       flex-direction: column;
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-      transition: transform 0.14s ease;
     }
-    .listing-card:hover { transform: translateY(-2px); }
     .listing-card.is-sold { opacity: 0.72; }
     .img-wrap {
       position: relative;
-      height: 185px;
+      height: 195px;
       background: #e5e7eb;
       cursor: pointer;
     }
     .img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .sold-badge {
+    .badge-top-left {
       position: absolute;
       top: 10px;
       left: 10px;
-      background: var(--danger);
-      color: #fff;
       font-size: 0.74rem;
       font-weight: 800;
       padding: 4px 10px;
-      border-radius: 6px;
-      letter-spacing: 0.05em;
+      border-radius: 999px;
+      z-index: 2;
+    }
+    .badge-live { background: var(--brand); color: #fff; }
+    .badge-sold { background: var(--danger); color: #fff; border-radius: 6px; letter-spacing: 0.04em; }
+    .heart-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255,255,255,0.92);
+      color: #2563eb;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
       z-index: 2;
     }
     .photo-count {
@@ -135,20 +275,32 @@
       background: rgba(17,24,39,0.75);
       color: #fff;
       font-size: 0.72rem;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
     }
     .card-body { padding: 13px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .price { font-size: 1.08rem; font-weight: 800; color: var(--brand-dark); }
     .title { font-weight: 700; font-size: 0.96rem; line-height: 1.3; }
     .meta { font-size: 0.8rem; color: var(--muted); }
-    .card-actions {
-      display: flex;
+    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
-      margin-top: auto;
-      padding-top: 8px;
     }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-brand { background: var(--brand); color: #fff; }
+    .btn-accent { background: var(--accent); color: #111827; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+
+    /* Modals */
     .overlay {
       position: fixed;
       inset: 0;
@@ -173,7 +325,7 @@
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-head h2 { margin: 0; font-size: 1.1rem; }
     .close-x { background: #f3f4f6; border: none; width: 34px; height: 34px; border-radius: 999px; font-size: 1.1rem; cursor: pointer; }
-    .gallery-main { width: 100%; height: 270px; object-fit: cover; border-radius: 10px; background: #f3f4f6; }
+    .gallery-main { width: 100%; height: 260px; object-fit: cover; border-radius: 10px; background: #f3f4f6; }
     .gallery-thumbs { display: flex; gap: 8px; overflow-x: auto; margin-top: 8px; }
     .gallery-thumbs img { width: 72px; height: 56px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; }
     .gallery-thumbs img.active { border-color: var(--brand); }
@@ -195,44 +347,44 @@
       margin-bottom: 12px;
     }
     .err { color: var(--danger); font-size: 0.85rem; margin-bottom: 8px; }
-    .ok { color: var(--brand-dark); font-size: 0.88rem; font-weight: 600; margin-bottom: 8px; }
+    .ok { color: var(--brand-dark); font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; }
   </style>
 </head>
 <body>
-<header>
-  <div>
-    <div class="logo">GhanaMoto</div>
-    <div class="sub-tag">Motorcycles, Tricycles & Parts • Direct MoMo</div>
-  </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <a class="btn btn-ghost" href="https://wa.me/15814047620" target="_blank" rel="noopener">WhatsApp Seller</a>
-    <button class="btn btn-accent" onclick="showPhone()">Show Phone</button>
+<header class="hero-header">
+  <div class="hero-inner">
+    <div class="brand-row">
+      <div class="brand-left">
+        <span class="brand-name">GhanaMoto</span>
+        <span class="pill-gh">GH</span>
+        <span class="pill-live" id="liveDbBadge">Live DB (0)</span>
+      </div>
+      <a class="pill-btn" href="https://wa.me/15814047620" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="Search in Motorcycles, Cars, Parts..." oninput="renderAll()" />
+    </div>
+
+    <div class="quick-actions">
+      <button class="pill-btn" id="btnSaved" onclick="toggleViewMode('saved')">Saved ( <span id="savedCount">0</span> )</button>
+      <button class="pill-btn" id="btnOffers" onclick="openMyOffersModal()">Offers ( <span id="offersCount">0</span> )</button>
+      <button class="pill-btn active" id="btnAll" onclick="toggleViewMode('all')">My Ads ( <span id="allCount">0</span> )</button>
+      <a class="post-ad-btn" href="admin.html">+ POST AD</a>
+    </div>
   </div>
 </header>
 
 <main>
-  <section class="filter-card">
-    <input id="searchInput" type="search" placeholder="Search bikes, tricycles, parts..." oninput="renderListings()" />
-    <select id="categoryFilter" onchange="renderListings()">
-      <option value="">All Categories</option>
-      <option>Motorcycles & Scooters</option>
-      <option>Cars</option>
-      <option>Trucks, Vans & Tricycles</option>
-      <option>Spare Parts</option>
-    </select>
-    <select id="brandFilter" onchange="renderListings()">
-      <option value="">All Brands</option>
-      <option>Sonlink</option>
-      <option>Tricycle</option>
-      <option>Honda</option>
-      <option>Yamaha</option>
-      <option>Apsonic</option>
-      <option>Royal</option>
-      <option>Haojue</option>
-      <option>Other</option>
-    </select>
-    <select id="regionFilter" onchange="renderListings()">
-      <option value="">All Regions</option>
+  <div class="cat-pills" id="categoryPills"></div>
+
+  <div class="breadcrumb" id="breadcrumb"></div>
+
+  <section class="brand-panel" id="brandGrid"></section>
+
+  <section class="sub-filters">
+    <select id="regionFilter" onchange="renderAll()">
+      <option value="">All Ghana</option>
       <option>Greater Accra</option>
       <option>Ashanti (Kumasi)</option>
       <option>Western (Takoradi)</option>
@@ -242,14 +394,21 @@
       <option>Volta (Ho)</option>
       <option>Bono (Sunyani)</option>
     </select>
-    <div class="toggle-row">
-      <span id="resultCount">Loading listings...</span>
-      <label>
-        <input id="hideSoldToggle" type="checkbox" checked onchange="renderListings()" />
-        Hide sold items
-      </label>
-    </div>
+    <select id="sortFilter" onchange="renderAll()">
+      <option value="newest">Price, GH₵ (Newest)</option>
+      <option value="price_asc">Price, GH₵ (Low → High)</option>
+      <option value="price_desc">Price, GH₵ (High → Low)</option>
+    </select>
+    <label class="sold-toggle-wrap">
+      <input id="hideSoldToggle" type="checkbox" checked onchange="renderAll()" />
+      Hide sold
+    </label>
   </section>
+
+  <div class="section-head">
+    <h1 id="sectionHeading">All Listings</h1>
+    <span id="showingLabel">Showing 0</span>
+  </div>
 
   <section id="listingsGrid" class="grid"></section>
 </main>
@@ -265,7 +424,34 @@ const SELLER_DISPLAY_PHONE = "+1 (581) 404-7620";
 const SELLER_WA = "15814047620";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+const CATEGORIES = [
+  "Motorcycles & Scooters",
+  "Cars",
+  "Trucks, Vans & Tricycles",
+  "Spare Parts"
+];
+
+const BRAND_TILES = [
+  { name: "Sonlink", color: "#0f765d", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#0f765d" stroke-width="2.2"><path d="M5 9l9-4 9 4-9 4-9-4z"/><path d="M5 14l9 4 9-4"/><path d="M5 19l9 4 9-4"/></svg>` },
+  { name: "Tricycle", color: "#4b5563", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#4b5563" stroke-width="2.2"><circle cx="8" cy="20" r="3.5"/><circle cx="20" cy="20" r="3.5"/><circle cx="14" cy="9" r="3"/><path d="M14 12l-5 6M14 12l5 6"/></svg>` },
+  { name: "Honda", color: "#dc2626", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#dc2626" stroke-width="2.4"><rect x="6" y="6" width="16" height="16" rx="3"/><path d="M10 14h8M10 10v8M18 10v8"/></svg>` },
+  { name: "Yamaha", color: "#1d4ed8", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#1d4ed8" stroke-width="2.2"><circle cx="14" cy="14" r="9"/><path d="M14 5v9m0 0l7 5m-7-5l-7 5"/></svg>` },
+  { name: "Apsonic", color: "#149777", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#149777" stroke-width="2.4"><path d="M14 4L23 22H5L14 4z"/></svg>` },
+  { name: "Royal", color: "#7c3aed", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#7c3aed" stroke-width="2.2"><path d="M5 20l2-10 7 5 7-5 2 10H5z"/></svg>` },
+  { name: "Haojue", color: "#b91c1c", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#b91c1c" stroke-width="2.2"><path d="M14 4l9 7-3.5 12h-11L5 11l9-7z"/><path d="M14 10v8M10.5 14h7"/></svg>` },
+  { name: "Other", color: "#374151", icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#374151" stroke-width="2.2"><circle cx="14" cy="14" r="9"/><path d="M14 10v8M10 14h8"/></svg>` }
+];
+
 let allListings = [];
+let allOffers = [];
+let selectedCategory = "Motorcycles & Scooters";
+let selectedBrand = "";
+let viewMode = "all"; // "all" | "saved"
+let savedIds = new Set(JSON.parse(localStorage.getItem("ghanamoto_saved") || "[]"));
+
+function saveIdsToStorage() {
+  localStorage.setItem("ghanamoto_saved", JSON.stringify([...savedIds]));
+}
 
 function parseImages(raw) {
   if (!raw) return [];
@@ -278,17 +464,92 @@ function parseImages(raw) {
   return [s];
 }
 
-function showPhone() {
-  alert(`Seller Phone / WhatsApp: ${SELLER_DISPLAY_PHONE}`);
+function toggleSave(id, ev) {
+  if (ev) ev.stopPropagation();
+  const key = String(id);
+  if (savedIds.has(key)) savedIds.delete(key);
+  else savedIds.add(key);
+  saveIdsToStorage();
+  renderAll();
+}
+
+function toggleViewMode(mode) {
+  viewMode = mode;
+  document.getElementById("btnAll").classList.toggle("active", mode === "all");
+  document.getElementById("btnSaved").classList.toggle("active", mode === "saved");
+  renderAll();
+}
+
+function selectCategory(cat) {
+  selectedCategory = selectedCategory === cat ? "" : cat;
+  renderCategoryPills();
+  renderAll();
+}
+
+function selectBrand(brand) {
+  selectedBrand = selectedBrand === brand ? "" : brand;
+  renderAll();
+}
+
+function renderCategoryPills() {
+  const wrap = document.getElementById("categoryPills");
+  wrap.innerHTML = CATEGORIES.map(cat => `
+    <button class="cat-pill ${selectedCategory === cat ? "active" : ""}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">
+      ${cat}
+    </button>
+  `).join("");
+}
+
+function renderBrandGrid(basePool) {
+  const grid = document.getElementById("brandGrid");
+  grid.innerHTML = BRAND_TILES.map(tile => {
+    const count = basePool.filter(item => {
+      const b = String(item.brand_tile || item.brand || "").toLowerCase();
+      if (tile.name === "Other") {
+        return !BRAND_TILES.some(t => t.name !== "Other" && b === t.name.toLowerCase());
+      }
+      return b === tile.name.toLowerCase();
+    }).length;
+    const isActive = selectedBrand === tile.name;
+    return `
+      <button class="brand-tile ${isActive ? "active" : ""}" onclick="selectBrand('${tile.name}')">
+        <div class="brand-icon">${tile.icon}</div>
+        <div class="brand-title">${tile.name}</div>
+        <div class="brand-count">${count} ads</div>
+      </button>
+    `;
+  }).join("");
 }
 
 function openModal(html) {
   document.getElementById("modalContent").innerHTML = html;
   document.getElementById("overlay").classList.add("open");
 }
-
 function closeModal() {
   document.getElementById("overlay").classList.remove("open");
+}
+
+function openMyOffersModal() {
+  if (!allOffers.length) {
+    openModal(`
+      <div class="modal-head"><h2>Recent Offers</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+      <p class="meta">No offers recorded yet.</p>
+    `);
+    return;
+  }
+  openModal(`
+    <div class="modal-head"><h2>Recent Offers (${allOffers.length})</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+    ${allOffers.slice(0, 15).map(o => {
+      const item = allListings.find(x => String(x.id) === String(o.listing_id));
+      return `
+        <div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px">
+          <strong>${item ? item.title : "Listing"}</strong>
+          <div class="meta">GH₵ ${Number(o.amount || 0).toLocaleString()} • Status: <strong>${o.payment_status || "offer_only"}</strong></div>
+          ${o.message ? `<div class="meta">"${o.message}"</div>` : ""}
+        </div>
+      `;
+    }).join("")}
+  `);
 }
 
 function openGallery(id) {
@@ -297,14 +558,11 @@ function openGallery(id) {
   const imgs = parseImages(item.image_url);
   const mainSrc = imgs[0] || "";
   openModal(`
-    <div class="modal-head">
-      <h2>${item.title}</h2>
-      <button class="close-x" onclick="closeModal()">✕</button>
-    </div>
+    <div class="modal-head"><h2>${item.title}</h2><button class="close-x" onclick="closeModal()">✕</button></div>
     ${mainSrc ? `<img id="galleryMain" class="gallery-main" src="${mainSrc}" alt="${item.title}" />` : `<div class="meta">No photos available.</div>`}
     ${imgs.length > 1 ? `
       <div class="gallery-thumbs">
-        ${imgs.map((u, idx) => `<img src="${u}" class="${idx === 0 ? "active" : ""}" onclick="switchGalleryImg(this, '${u}')" alt="" />`).join("")}
+        ${imgs.map((u, idx) => `<img src="${u}" class="${idx === 0 ? "active" : ""}" onclick="switchGalleryImg(this,'${u}')" alt="" />`).join("")}
       </div>
     ` : ""}
     <div style="margin-top:12px" class="price">GH₵ ${Number(item.price || 0).toLocaleString()}</div>
@@ -332,18 +590,12 @@ function openOfferModal(id) {
     return;
   }
   openModal(`
-    <div class="modal-head">
-      <h2>Offer — ${item.title}</h2>
-      <button class="close-x" onclick="closeModal()">✕</button>
-    </div>
+    <div class="modal-head"><h2>Offer — ${item.title}</h2><button class="close-x" onclick="closeModal()">✕</button></div>
     <div class="momo-box">
-      <strong>Direct MoMo Payment:</strong> Send payment to <strong>${SELLER_DISPLAY_PHONE}</strong> (or confirm details on WhatsApp), then submit your offer below.
+      <strong>Direct MoMo Payment:</strong> Send payment to <strong>${SELLER_DISPLAY_PHONE}</strong> (or confirm on WhatsApp), then submit your offer.
     </div>
-    <form onsubmit="submitOffer(event, '${item.id}')">
-      <div class="field">
-        <label>Your Offer (GH₵)</label>
-        <input id="offerAmount" type="number" min="1" required value="${item.price || ""}" />
-      </div>
+    <form onsubmit="submitOffer(event,'${item.id}')">
+      <div class="field"><label>Your Offer (GH₵)</label><input id="offerAmount" type="number" min="1" required value="${item.price || ""}" /></div>
       <div class="field">
         <label>Payment Mode</label>
         <select id="offerMode">
@@ -351,10 +603,7 @@ function openOfferModal(id) {
           <option value="offer_only">Offer only (pay after confirmation)</option>
         </select>
       </div>
-      <div class="field">
-        <label>Message / Pickup Notes</label>
-        <textarea id="offerMsg" rows="3" placeholder="Your name, location, or preferred inspection time..."></textarea>
-      </div>
+      <div class="field"><label>Message / Phone / Pickup Notes</label><textarea id="offerMsg" rows="3" placeholder="Include your WhatsApp number so the seller can confirm..."></textarea></div>
       <div id="offerErr" class="err"></div>
       <div id="offerOk" class="ok"></div>
       <button class="btn btn-brand" type="submit">Submit Offer</button>
@@ -364,16 +613,6 @@ function openOfferModal(id) {
 
 async function submitOffer(e, listingId) {
   e.preventDefault();
-  const item = allListings.find(x => String(x.id) === String(listingId));
-  if (item?.status === "Sold") {
-    alert("This listing has already been marked as SOLD.");
-    return;
-  }
-  const errEl = document.getElementById("offerErr");
-  const okEl = document.getElementById("offerOk");
-  errEl.textContent = "";
-  okEl.textContent = "";
-
   const mode = document.getElementById("offerMode").value;
   const payload = {
     listing_id: listingId,
@@ -382,24 +621,19 @@ async function submitOffer(e, listingId) {
     payment_method: mode === "pending_verification" ? "momo_direct" : "offer_only",
     payment_status: mode
   };
-
   const { error } = await db.from("offers").insert([payload]);
   if (error) {
-    errEl.textContent = error.message;
+    document.getElementById("offerErr").textContent = error.message;
     return;
   }
-  okEl.textContent = "Offer submitted! Seller will verify on WhatsApp.";
+  document.getElementById("offerOk").textContent = "Offer submitted! Seller will verify on WhatsApp.";
+  await loadOffersCount();
 }
 
 function openReportModal(id) {
-  const item = allListings.find(x => String(x.id) === String(id));
-  if (!item) return;
   openModal(`
-    <div class="modal-head">
-      <h2>Report Listing</h2>
-      <button class="close-x" onclick="closeModal()">✕</button>
-    </div>
-    <form onsubmit="submitReport(event, '${item.id}')">
+    <div class="modal-head"><h2>Report Listing</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+    <form onsubmit="submitReport(event,'${id}')">
       <div class="field">
         <label>Reason</label>
         <select id="reportReason" required>
@@ -418,44 +652,68 @@ function openReportModal(id) {
 
 async function submitReport(e, listingId) {
   e.preventDefault();
-  const errEl = document.getElementById("reportErr");
-  const okEl = document.getElementById("reportOk");
-  errEl.textContent = "";
-  okEl.textContent = "";
   const { error } = await db.from("reports").insert([{
     listing_id: listingId,
     reason: document.getElementById("reportReason").value
   }]);
   if (error) {
-    errEl.textContent = error.message;
+    document.getElementById("reportErr").textContent = error.message;
     return;
   }
-  okEl.textContent = "Report sent. Thank you.";
+  document.getElementById("reportOk").textContent = "Report sent. Thank you.";
 }
 
-function renderListings() {
+function renderAll() {
   const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-  const cat = document.getElementById("categoryFilter").value;
-  const brand = document.getElementById("brandFilter").value;
   const region = document.getElementById("regionFilter").value;
+  const sort = document.getElementById("sortFilter").value;
   const hideSold = document.getElementById("hideSoldToggle").checked;
 
-  const filtered = allListings.filter(item => {
-    const isSold = item.status === "Sold";
-    if (hideSold && isSold) return false;
-    if (cat && item.category !== cat) return false;
-    if (brand && item.brand_tile !== brand) return false;
+  const basePool = allListings.filter(item => {
+    if (viewMode === "saved" && !savedIds.has(String(item.id))) return false;
+    if (selectedCategory && item.category !== selectedCategory) return false;
+    if (hideSold && item.status === "Sold") return false;
+    return true;
+  });
+
+  renderBrandGrid(basePool);
+
+  let filtered = basePool.filter(item => {
     if (region && item.region !== region) return false;
+    if (selectedBrand) {
+      const b = String(item.brand_tile || item.brand || "").toLowerCase();
+      if (selectedBrand === "Other") {
+        if (BRAND_TILES.some(t => t.name !== "Other" && b === t.name.toLowerCase())) return false;
+      } else if (b !== selectedBrand.toLowerCase()) {
+        return false;
+      }
+    }
     if (q) {
-      const hay = `${item.title || ""} ${item.brand_tile || ""} ${item.region || ""} ${item.condition || ""}`.toLowerCase();
+      const hay = `${item.title || ""} ${item.brand_tile || ""} ${item.brand || ""} ${item.region || ""} ${item.condition || ""}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
 
-  document.getElementById("resultCount").textContent = `${filtered.length} listing${filtered.length === 1 ? "" : "s"} shown`;
-  const grid = document.getElementById("listingsGrid");
+  if (sort === "price_asc") filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+  else if (sort === "price_desc") filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
 
+  document.getElementById("liveDbBadge").textContent = `Live DB (${allListings.length})`;
+  document.getElementById("allCount").textContent = allListings.length;
+  document.getElementById("savedCount").textContent = savedIds.size;
+  document.getElementById("offersCount").textContent = allOffers.length;
+
+  document.getElementById("breadcrumb").innerHTML = `
+    <span>GhanaMoto</span> /
+    <strong>${selectedCategory || "All Categories"}</strong> /
+    <span>${filtered.length} results</span>
+  `;
+
+  document.getElementById("sectionHeading").textContent =
+    `${selectedBrand || (viewMode === "saved" ? "Saved Ads" : "All Listings")}${selectedCategory ? ` in ${selectedCategory}` : ""}`;
+  document.getElementById("showingLabel").textContent = `Showing ${filtered.length}`;
+
+  const grid = document.getElementById("listingsGrid");
   if (!filtered.length) {
     grid.innerHTML = `<div class="meta">No listings match your filters.</div>`;
     return;
@@ -463,13 +721,19 @@ function renderListings() {
 
   grid.innerHTML = filtered.map(item => {
     const isSold = item.status === "Sold";
+    const isSaved = savedIds.has(String(item.id));
     const imgs = parseImages(item.image_url);
     const firstImg = imgs[0] || "";
     const waText = encodeURIComponent(`Hi, I'm interested in ${item.title} (GH₵ ${Number(item.price || 0).toLocaleString()}).`);
+    const topBadge = isSold
+      ? `<span class="badge-top-left badge-sold">SOLD</span>`
+      : `<span class="badge-top-left badge-live">LIVE • ${item.condition || "Active"}</span>`;
+
     return `
       <article class="listing-card ${isSold ? "is-sold" : ""}">
         <div class="img-wrap" onclick="openGallery('${item.id}')">
-          ${isSold ? `<span class="sold-badge">SOLD</span>` : ""}
+          ${topBadge}
+          <button class="heart-btn" title="Save listing" onclick="toggleSave('${item.id}', event)">${isSaved ? "♥" : "♡"}</button>
           ${firstImg ? `<img src="${firstImg}" alt="${item.title}" loading="lazy" onerror="this.style.display='none'" />` : ""}
           ${imgs.length > 1 ? `<span class="photo-count">${imgs.length} photos</span>` : ""}
         </div>
@@ -490,20 +754,28 @@ function renderListings() {
   }).join("");
 }
 
-async function loadListings() {
-  const { data, error } = await db
-    .from("listings")
-    .select("*")
-    .order("created_at", { ascending: false });
-  if (error) {
-    document.getElementById("resultCount").textContent = `Error: ${error.message}`;
-    return;
-  }
-  allListings = data || [];
-  renderListings();
+async function loadOffersCount() {
+  const { data } = await db.from("offers").select("*").order("created_at", { ascending: false });
+  allOffers = data || [];
+  document.getElementById("offersCount").textContent = allOffers.length;
 }
 
-loadListings();
+async function init() {
+  renderCategoryPills();
+  const [listingsRes, offersRes] = await Promise.allSettled([
+    db.from("listings").select("*").order("created_at", { ascending: false }),
+    db.from("offers").select("*").order("created_at", { ascending: false })
+  ]);
+  if (listingsRes.status === "fulfilled" && !listingsRes.value.error) {
+    allListings = listingsRes.value.data || [];
+  }
+  if (offersRes.status === "fulfilled" && !offersRes.value.error) {
+    allOffers = offersRes.value.data || [];
+  }
+  renderAll();
+}
+
+init();
 </script>
 </body>
 </html>
