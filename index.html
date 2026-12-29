@@ -496,6 +496,7 @@ const STORAGE_BUCKET = "listing-photos";
 const MAX_PHOTOS = 6;
 const TELECEL_CASH_NUMBER = "0501101288";
 const TELECEL_CASH_NAME = "Joycelyn Obeng";
+const PAYSTACK_CHECKOUT_ENDPOINT = ""; // Optional: set Supabase Edge Function URL for in-site Paystack
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 let lastDbError = "";
@@ -726,6 +727,7 @@ function showDbDiag() {
     <p class="meta">Project: ${SUPABASE_URL}</p>
     <p class="meta">Bucket: ${STORAGE_BUCKET}</p>
     <p class="meta">Telecel Cash: ${TELECEL_CASH_NUMBER} (${TELECEL_CASH_NAME})</p>
+    <p class="meta">Paystack Endpoint: ${PAYSTACK_CHECKOUT_ENDPOINT || "Not configured (Manual Telecel Cash active)"}</p>
     <p class="meta">Remote rows loaded: ${remoteListings.length}</p>
     <p class="meta">Visible (non-Pending): ${remoteListings.filter(x => x.status !== "Pending").length}</p>
     ${lastDbError ? `<div class="safety-box"><strong>Error:</strong> ${lastDbError}</div>` : `<p>Connected cleanly.</p>`}
@@ -965,6 +967,20 @@ function copyTelecelNumber(btnEl) {
   }
 }
 
+function switchOfferTab(tab) {
+  const manualPanel = document.getElementById("offerManualPanel");
+  const gatewayPanel = document.getElementById("offerGatewayPanel");
+  const tabManual = document.getElementById("tabManualBtn");
+  const tabGateway = document.getElementById("tabGatewayBtn");
+  if (!manualPanel || !gatewayPanel) return;
+
+  const isManual = tab === "manual";
+  manualPanel.style.display = isManual ? "block" : "none";
+  gatewayPanel.style.display = isManual ? "none" : "block";
+  tabManual.className = isManual ? "btn btn-brand" : "btn btn-outline";
+  tabGateway.className = !isManual ? "btn btn-brand" : "btn btn-outline";
+}
+
 function openDetail(id) {
   const item = allListings().find(x => x.id === id);
   if (!item) return;
@@ -1013,27 +1029,64 @@ function openDetail(id) {
 function openOffer(id) {
   const item = allListings().find(x => x.id === id);
   if (!item) return;
+
   openModal(`
-    <div class="modal-head"><h2>Make Offer — ${item.title}</h2><button class="close-x" onclick="closeModal()">✕</button></div>
-    <div class="telecel-box">
-      <strong>Pay with Telecel Cash (Deposit / Offer)</strong>
-      <div class="telecel-row">
-        <div>
-          <div>Number: <strong>${TELECEL_CASH_NUMBER}</strong></div>
-          <div>Name: <strong>${TELECEL_CASH_NAME}</strong></div>
-        </div>
-        <button class="btn btn-outline" type="button" onclick="copyTelecelNumber(this)">Copy Number</button>
-      </div>
-      <div class="meta" style="margin-top:6px;color:#0369a1">
-        Send your offer on Telecel Cash first, then enter the Transaction ID below so we can verify it.
-      </div>
+    <div class="modal-head">
+      <h2>Make Offer — ${item.title}</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
     </div>
-    <form onsubmit="submitOffer(event,'${id}')">
-      <div class="field"><label>Your Offer (GH₵)</label><input type="number" id="offerAmt" value="${Math.round(item.price * 0.92)}" min="1" required /></div>
-      <div class="field"><label>Telecel Cash Transaction ID (optional if negotiating first)</label><input type="text" id="offerTxId" placeholder="e.g. TC-9843210" /></div>
-      <div class="field"><label>Message</label><textarea id="offerMsg" rows="3" placeholder="Can I inspect this weekend?"></textarea></div>
+
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <button type="button" id="tabManualBtn" class="btn btn-brand" onclick="switchOfferTab('manual')">
+        Telecel Cash (Direct)
+      </button>
+      <button type="button" id="tabGatewayBtn" class="btn btn-outline" onclick="switchOfferTab('gateway')">
+        Pay in Site (Paystack)
+      </button>
+    </div>
+
+    <form id="offerForm" onsubmit="submitOffer(event,'${id}')">
+      <div class="field">
+        <label>Your Offer (GH₵)</label>
+        <input type="number" id="offerAmt" value="${Math.round(item.price * 0.92)}" min="1" required />
+      </div>
+
+      <div id="offerManualPanel">
+        <div class="telecel-box">
+          <strong>Send directly to Telecel Cash</strong>
+          <div class="telecel-row">
+            <div>
+              <div>Number: <strong>${TELECEL_CASH_NUMBER}</strong></div>
+              <div>Account Name: <strong>${TELECEL_CASH_NAME}</strong></div>
+            </div>
+            <button class="btn btn-outline" type="button" onclick="copyTelecelNumber(this)">Copy Number</button>
+          </div>
+          <div class="meta" style="margin-top:6px;color:#0369a1">
+            Dial <strong>*110#</strong> (or use Telecel Play / cross-network transfer), confirm <strong>${TELECEL_CASH_NAME}</strong>, then paste your Transaction ID below.
+          </div>
+        </div>
+        <div class="field">
+          <label>Telecel Cash Transaction ID (optional if negotiating first)</label>
+          <input type="text" id="offerTxId" placeholder="e.g. TC-9843210" />
+        </div>
+      </div>
+
+      <div id="offerGatewayPanel" style="display:none">
+        <div class="safety-box" style="margin-top:0;margin-bottom:10px">
+          In-site Paystack prompts (Telecel Cash, MTN MoMo, cards) require your backend Edge Function URL to be connected.
+        </div>
+        <div class="field">
+          <label>Buyer Phone or Email (for receipt)</label>
+          <input type="text" id="offerContact" placeholder="050... or buyer@email.com" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Message</label>
+        <textarea id="offerMsg" rows="3" placeholder="Can I inspect this weekend?"></textarea>
+      </div>
       <p id="offerStatus" class="meta" style="margin:6px 0 10px;"></p>
-      <button class="btn btn-brand" type="submit" id="offerSubmitBtn">Send Offer</button>
+      <button class="btn btn-brand" type="submit" id="offerSubmitBtn">Submit Offer & Record Payment</button>
     </form>
   `);
 }
@@ -1042,8 +1095,10 @@ async function submitOffer(e, id) {
   e.preventDefault();
   const item = allListings().find(x => x.id === id);
   const amount = Number(document.getElementById("offerAmt").value);
-  const txId = document.getElementById("offerTxId").value.trim() || null;
   const message = document.getElementById("offerMsg").value.trim() || null;
+  const gatewayVisible = document.getElementById("offerGatewayPanel")?.style.display !== "none";
+  const txId = gatewayVisible ? null : (document.getElementById("offerTxId")?.value.trim() || null);
+  const contact = gatewayVisible ? (document.getElementById("offerContact")?.value.trim() || null) : null;
   const btn = document.getElementById("offerSubmitBtn");
   const statusEl = document.getElementById("offerStatus");
 
@@ -1053,12 +1108,21 @@ async function submitOffer(e, id) {
     return;
   }
 
+  if (gatewayVisible && !PAYSTACK_CHECKOUT_ENDPOINT) {
+    statusEl.textContent = "Paystack endpoint isn't wired yet—switch to Telecel Cash (Direct) to pay now.";
+    statusEl.style.color = "#b45309";
+    return;
+  }
+
   btn.disabled = true;
   btn.textContent = "Sending...";
   statusEl.textContent = "";
 
-  const paymentMethod = "telecel_cash";
-  const paymentStatus = txId ? "pending_verification" : "offer_only";
+  const paymentReference = "GM-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+  const paymentMethod = gatewayVisible ? "paystack" : "telecel_cash";
+  const paymentStatus = gatewayVisible
+    ? "pending_verification"
+    : (txId ? "pending_verification" : "offer_only");
 
   if (item && item.isRemote) {
     try {
@@ -1071,6 +1135,7 @@ async function submitOffer(e, id) {
           message,
           payment_method: paymentMethod,
           transaction_id: txId,
+          payment_reference: paymentReference,
           payment_status: paymentStatus
         })
       });
@@ -1079,17 +1144,18 @@ async function submitOffer(e, id) {
       statusEl.textContent = `Could not save offer: ${err.message || err}`;
       statusEl.style.color = "#dc2626";
       btn.disabled = false;
-      btn.textContent = "Send Offer";
+      btn.textContent = "Submit Offer & Record Payment";
       return;
     }
   }
 
   state.offers.unshift({
-    id: "OF-" + Date.now(),
+    id: paymentReference,
     listingId: id,
     title: item ? item.title : "Listing",
     amount,
     message: message || "",
+    contact: contact || "",
     paymentMethod,
     transactionId: txId || "",
     paymentStatus,
@@ -1097,9 +1163,11 @@ async function submitOffer(e, id) {
   });
   saveState();
   closeModal();
-  alert(txId
-    ? "Offer & Telecel Cash Transaction ID submitted for verification!"
-    : "Offer sent! You can also pay anytime via Telecel Cash: 0501101288 (Joycelyn Obeng).");
+  alert(
+    txId
+      ? `Saved! Match Telecel Cash Tx ID ${txId} against your 0501101288 SMS alert.`
+      : "Offer saved! Buyers can send to 0501101288 (Joycelyn Obeng) anytime."
+  );
 }
 
 function openReport(id) {
@@ -1283,7 +1351,8 @@ function openDrawer(tab) {
           <div>
             <strong>${o.title}</strong>
             <div class="meta">Offer: GH₵ ${o.amount.toLocaleString()} • ${o.createdAt}</div>
-            ${o.transactionId ? `<div class="meta">Telecel Cash Tx ID: ${o.transactionId} (${o.paymentStatus})</div>` : `<div class="meta">Status: Offer only</div>`}
+            <div class="meta">Ref: ${o.id} • Method: ${o.paymentMethod || "telecel_cash"} • Status: ${o.paymentStatus || "offer_only"}</div>
+            ${o.transactionId ? `<div class="meta">Telecel Cash Tx ID: ${o.transactionId}</div>` : ""}
           </div>
         </div>
       `).join("") : `<p class="meta">No offers sent yet.</p>`}
