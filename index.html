@@ -108,6 +108,7 @@
       align-items: center;
       gap: 6px;
       transition: opacity 0.15s, transform 0.1s;
+      text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
     .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; }
@@ -356,23 +357,6 @@
       font-size: 0.82rem;
       margin-top: 12px;
     }
-    .telecel-box {
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
-      color: #0c4a6e;
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 0.84rem;
-      margin-bottom: 12px;
-    }
-    .telecel-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
     .list-item {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -494,9 +478,8 @@ const SUPABASE_URL = "https://axijqioscswnygojbpmn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NFBKF7ritSSSJnRnUuwYHw_t97aMmBR";
 const STORAGE_BUCKET = "listing-photos";
 const MAX_PHOTOS = 6;
-const TELECEL_CASH_NUMBER = "0501101288";
-const TELECEL_CASH_NAME = "Joycelyn Obeng";
 const PAYSTACK_CHECKOUT_ENDPOINT = ""; // Optional: set Supabase Edge Function URL for in-site Paystack
+const WHATSAPP_SELLER_NUMBER = "15814047620";
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 let lastDbError = "";
@@ -585,6 +568,11 @@ function allListings() {
   return [...remoteListings, ...state.userAds];
 }
 
+function normalizeWhatsAppPhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  return digits || WHATSAPP_SELLER_NUMBER;
+}
+
 function parseImageList(raw) {
   if (!raw) return [];
   if (Array.isArray(raw)) return raw.filter(Boolean);
@@ -614,7 +602,7 @@ function mapRemoteRow(row) {
     engine: row.engine || "150cc",
     mileage: Number(row.mileage) || 0,
     transmission: row.transmission || "Manual",
-    phone: row.phone || "233240000000",
+    phone: row.phone || WHATSAPP_SELLER_NUMBER,
     seller: row.seller || "GhanaMoto Seller",
     images,
     imageUrl: images[0] || "",
@@ -726,8 +714,8 @@ function showDbDiag() {
     <div class="modal-head"><h2>Supabase Status</h2><button class="close-x" onclick="closeModal()">✕</button></div>
     <p class="meta">Project: ${SUPABASE_URL}</p>
     <p class="meta">Bucket: ${STORAGE_BUCKET}</p>
-    <p class="meta">Telecel Cash: ${TELECEL_CASH_NUMBER} (${TELECEL_CASH_NAME})</p>
-    <p class="meta">Paystack Endpoint: ${PAYSTACK_CHECKOUT_ENDPOINT || "Not configured (Manual Telecel Cash active)"}</p>
+    <p class="meta">WhatsApp Seller: +${WHATSAPP_SELLER_NUMBER}</p>
+    <p class="meta">Paystack Endpoint: ${PAYSTACK_CHECKOUT_ENDPOINT || "Not configured (Offer-only mode active)"}</p>
     <p class="meta">Remote rows loaded: ${remoteListings.length}</p>
     <p class="meta">Visible (non-Pending): ${remoteListings.filter(x => x.status !== "Pending").length}</p>
     ${lastDbError ? `<div class="safety-box"><strong>Error:</strong> ${lastDbError}</div>` : `<p>Connected cleanly.</p>`}
@@ -951,34 +939,18 @@ function selectGalleryPhoto(src, thumbEl) {
   if (thumbEl) thumbEl.classList.add("active");
 }
 
-function copyTelecelNumber(btnEl) {
-  const done = () => {
-    if (!btnEl) return;
-    const prev = btnEl.textContent;
-    btnEl.textContent = "Copied!";
-    setTimeout(() => { btnEl.textContent = prev; }, 1600);
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(TELECEL_CASH_NUMBER).then(done).catch(() => {
-      alert(`Telecel Cash Number: ${TELECEL_CASH_NUMBER}`);
-    });
-  } else {
-    alert(`Telecel Cash Number: ${TELECEL_CASH_NUMBER}`);
-  }
-}
-
 function switchOfferTab(tab) {
-  const manualPanel = document.getElementById("offerManualPanel");
+  const offerPanel = document.getElementById("offerOnlyPanel");
   const gatewayPanel = document.getElementById("offerGatewayPanel");
-  const tabManual = document.getElementById("tabManualBtn");
+  const tabOffer = document.getElementById("tabOfferBtn");
   const tabGateway = document.getElementById("tabGatewayBtn");
-  if (!manualPanel || !gatewayPanel) return;
+  if (!offerPanel || !gatewayPanel) return;
 
-  const isManual = tab === "manual";
-  manualPanel.style.display = isManual ? "block" : "none";
-  gatewayPanel.style.display = isManual ? "none" : "block";
-  tabManual.className = isManual ? "btn btn-brand" : "btn btn-outline";
-  tabGateway.className = !isManual ? "btn btn-brand" : "btn btn-outline";
+  const isOffer = tab === "offer";
+  offerPanel.style.display = isOffer ? "block" : "none";
+  gatewayPanel.style.display = isOffer ? "none" : "block";
+  tabOffer.className = isOffer ? "btn btn-brand" : "btn btn-outline";
+  tabGateway.className = !isOffer ? "btn btn-brand" : "btn btn-outline";
 }
 
 function openDetail(id) {
@@ -986,6 +958,7 @@ function openDetail(id) {
   if (!item) return;
   const images = getItemImages(item);
   const fallback = fallbackBikeSvg(item.brand || "GhanaMoto", item.color || "#149777");
+  const sellerWaPhone = normalizeWhatsAppPhone(WHATSAPP_SELLER_NUMBER);
   const waMsg = encodeURIComponent(`Hi ${item.seller}, I saw your ${item.title} (GH₵ ${item.price.toLocaleString()}) on GhanaMoto.`);
 
   const galleryHtml = images.length
@@ -1015,8 +988,8 @@ function openDetail(id) {
       <div class="list-item"><strong>Transmission</strong><span>${item.transmission}</span></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-      <a class="btn btn-brand" href="https://wa.me/${item.phone}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp Seller</a>
-      <button class="btn btn-outline" onclick="alert('Call +${item.phone}')">Show Phone</button>
+      <a class="btn btn-brand" href="https://wa.me/${sellerWaPhone}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp Seller</a>
+      <button class="btn btn-outline" onclick="alert('Call +${sellerWaPhone}')">Show Phone</button>
       <button class="btn btn-accent" onclick="openOffer('${item.id}')">Make Offer</button>
       <button class="btn btn-outline" onclick="openReport('${item.id}')">Report Ad</button>
     </div>
@@ -1037,8 +1010,8 @@ function openOffer(id) {
     </div>
 
     <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-      <button type="button" id="tabManualBtn" class="btn btn-brand" onclick="switchOfferTab('manual')">
-        Telecel Cash (Direct)
+      <button type="button" id="tabOfferBtn" class="btn btn-brand" onclick="switchOfferTab('offer')">
+        Offer Only
       </button>
       <button type="button" id="tabGatewayBtn" class="btn btn-outline" onclick="switchOfferTab('gateway')">
         Pay in Site (Paystack)
@@ -1051,29 +1024,15 @@ function openOffer(id) {
         <input type="number" id="offerAmt" value="${Math.round(item.price * 0.92)}" min="1" required />
       </div>
 
-      <div id="offerManualPanel">
-        <div class="telecel-box">
-          <strong>Send directly to Telecel Cash</strong>
-          <div class="telecel-row">
-            <div>
-              <div>Number: <strong>${TELECEL_CASH_NUMBER}</strong></div>
-              <div>Account Name: <strong>${TELECEL_CASH_NAME}</strong></div>
-            </div>
-            <button class="btn btn-outline" type="button" onclick="copyTelecelNumber(this)">Copy Number</button>
-          </div>
-          <div class="meta" style="margin-top:6px;color:#0369a1">
-            Dial <strong>*110#</strong> (or use Telecel Play / cross-network transfer), confirm <strong>${TELECEL_CASH_NAME}</strong>, then paste your Transaction ID below.
-          </div>
-        </div>
-        <div class="field">
-          <label>Telecel Cash Transaction ID (optional if negotiating first)</label>
-          <input type="text" id="offerTxId" placeholder="e.g. TC-9843210" />
+      <div id="offerOnlyPanel">
+        <div class="safety-box" style="margin-top:0;margin-bottom:10px">
+          Send your offer first and coordinate inspection or payment directly with the seller after review.
         </div>
       </div>
 
       <div id="offerGatewayPanel" style="display:none">
         <div class="safety-box" style="margin-top:0;margin-bottom:10px">
-          In-site Paystack prompts (Telecel Cash, MTN MoMo, cards) require your backend Edge Function URL to be connected.
+          In-site Paystack checkout (Telecel Cash, MTN MoMo, cards) activates once your backend Edge Function URL is connected.
         </div>
         <div class="field">
           <label>Buyer Phone or Email (for receipt)</label>
@@ -1086,7 +1045,7 @@ function openOffer(id) {
         <textarea id="offerMsg" rows="3" placeholder="Can I inspect this weekend?"></textarea>
       </div>
       <p id="offerStatus" class="meta" style="margin:6px 0 10px;"></p>
-      <button class="btn btn-brand" type="submit" id="offerSubmitBtn">Submit Offer & Record Payment</button>
+      <button class="btn btn-brand" type="submit" id="offerSubmitBtn">Send Offer</button>
     </form>
   `);
 }
@@ -1097,7 +1056,6 @@ async function submitOffer(e, id) {
   const amount = Number(document.getElementById("offerAmt").value);
   const message = document.getElementById("offerMsg").value.trim() || null;
   const gatewayVisible = document.getElementById("offerGatewayPanel")?.style.display !== "none";
-  const txId = gatewayVisible ? null : (document.getElementById("offerTxId")?.value.trim() || null);
   const contact = gatewayVisible ? (document.getElementById("offerContact")?.value.trim() || null) : null;
   const btn = document.getElementById("offerSubmitBtn");
   const statusEl = document.getElementById("offerStatus");
@@ -1109,7 +1067,7 @@ async function submitOffer(e, id) {
   }
 
   if (gatewayVisible && !PAYSTACK_CHECKOUT_ENDPOINT) {
-    statusEl.textContent = "Paystack endpoint isn't wired yet—switch to Telecel Cash (Direct) to pay now.";
+    statusEl.textContent = "In-site Paystack checkout isn't wired yet—switch to Offer Only to send your offer.";
     statusEl.style.color = "#b45309";
     return;
   }
@@ -1119,10 +1077,8 @@ async function submitOffer(e, id) {
   statusEl.textContent = "";
 
   const paymentReference = "GM-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-  const paymentMethod = gatewayVisible ? "paystack" : "telecel_cash";
-  const paymentStatus = gatewayVisible
-    ? "pending_verification"
-    : (txId ? "pending_verification" : "offer_only");
+  const paymentMethod = gatewayVisible ? "paystack" : "offer_only";
+  const paymentStatus = gatewayVisible ? "pending_verification" : "offer_only";
 
   if (item && item.isRemote) {
     try {
@@ -1134,7 +1090,7 @@ async function submitOffer(e, id) {
           amount,
           message,
           payment_method: paymentMethod,
-          transaction_id: txId,
+          transaction_id: null,
           payment_reference: paymentReference,
           payment_status: paymentStatus
         })
@@ -1144,7 +1100,7 @@ async function submitOffer(e, id) {
       statusEl.textContent = `Could not save offer: ${err.message || err}`;
       statusEl.style.color = "#dc2626";
       btn.disabled = false;
-      btn.textContent = "Submit Offer & Record Payment";
+      btn.textContent = "Send Offer";
       return;
     }
   }
@@ -1157,17 +1113,13 @@ async function submitOffer(e, id) {
     message: message || "",
     contact: contact || "",
     paymentMethod,
-    transactionId: txId || "",
+    transactionId: "",
     paymentStatus,
     createdAt: new Date().toLocaleString()
   });
   saveState();
   closeModal();
-  alert(
-    txId
-      ? `Saved! Match Telecel Cash Tx ID ${txId} against your 0501101288 SMS alert.`
-      : "Offer saved! Buyers can send to 0501101288 (Joycelyn Obeng) anytime."
-  );
+  alert("Offer sent!");
 }
 
 function openReport(id) {
@@ -1239,7 +1191,7 @@ function openPostAd() {
         <div class="field"><label>Region</label><select id="adRegion">${REGIONS.map(r => `<option>${r}</option>`).join("")}</select></div>
         <div class="field"><label>Engine</label><input id="adEngine" value="150cc" /></div>
         <div class="field"><label>Mileage (km)</label><input id="adKm" type="number" value="0" /></div>
-        <div class="field"><label>WhatsApp (233...)</label><input id="adPhone" value="233240000000" required /></div>
+        <div class="field"><label>WhatsApp (digits)</label><input id="adPhone" value="${WHATSAPP_SELLER_NUMBER}" required /></div>
         <div class="field">
           <label>Upload Photos (up to ${MAX_PHOTOS})</label>
           <input id="adPhotoFiles" type="file" accept="image/*" multiple onchange="previewSelectedPhotos(this)" />
@@ -1298,7 +1250,7 @@ async function createAd(e) {
     engine: document.getElementById("adEngine").value.trim() || "150cc",
     mileage: Number(document.getElementById("adKm").value) || 0,
     transmission: "Manual",
-    phone: document.getElementById("adPhone").value.trim(),
+    phone: normalizeWhatsAppPhone(document.getElementById("adPhone").value),
     seller: "GhanaMoto Seller",
     image_url: storedImageValue,
     status: "Active"
@@ -1351,8 +1303,7 @@ function openDrawer(tab) {
           <div>
             <strong>${o.title}</strong>
             <div class="meta">Offer: GH₵ ${o.amount.toLocaleString()} • ${o.createdAt}</div>
-            <div class="meta">Ref: ${o.id} • Method: ${o.paymentMethod || "telecel_cash"} • Status: ${o.paymentStatus || "offer_only"}</div>
-            ${o.transactionId ? `<div class="meta">Telecel Cash Tx ID: ${o.transactionId}</div>` : ""}
+            <div class="meta">Ref: ${o.id} • Method: ${o.paymentMethod || "offer_only"} • Status: ${o.paymentStatus || "offer_only"}</div>
           </div>
         </div>
       `).join("") : `<p class="meta">No offers sent yet.</p>`}
