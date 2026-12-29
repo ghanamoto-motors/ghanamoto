@@ -174,7 +174,15 @@
 </head>
 <body>
 <header>
-  <div class="logo"><span>GhanaMoto</span><span class="badge">ADMIN</span></div>
+  <div class="logo">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#0f765d" stroke="#f59e0b" stroke-width="2" />
+      <circle cx="7.5" cy="14.5" r="3" fill="none" stroke="#fff" stroke-width="1.8" />
+      <circle cx="16.5" cy="14.5" r="3" fill="none" stroke="#fff" stroke-width="1.8" />
+      <path d="M7.5 14.5L11 9.5h3.5l2 5M11 9.5l1.5 5" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <span>GhanaMoto</span><span class="badge">ADMIN</span>
+  </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <a class="btn btn-ghost" href="index.html">← Store</a>
     <button class="btn btn-accent" id="newAdBtn" style="display:none" onclick="openListingForm()">+ New Listing</button>
@@ -291,6 +299,48 @@ function parseImages(raw) {
     catch { return [s]; }
   }
   return [s];
+}
+
+function extractPhoneDigits(raw) {
+  if (!raw) return "";
+  const matches = String(raw).match(/\+?\d[\d\s\-()]{7,18}\d/g) || [];
+  for (const m of matches) {
+    let d = m.replace(/\D/g, "");
+    if (d.length === 10 && d.startsWith("0")) d = "233" + d.slice(1);
+    if (d.length >= 10 && d.length <= 15) return d;
+  }
+  return "";
+}
+
+function buildOfferConfirmationText(offer, listing) {
+  const title = listing ? listing.title : `Listing ${offer.listing_id || ""}`;
+  const amount = `GH₵ ${Number(offer.amount || 0).toLocaleString()}`;
+  const status = offer.payment_status || "offer_only";
+  if (status === "paid") {
+    return `Hello from GhanaMoto! We have confirmed your MoMo payment of ${amount} for "${title}". Please reach out to coordinate pickup or delivery.`;
+  }
+  if (status === "accepted") {
+    return `Hello from GhanaMoto! Your offer of ${amount} for "${title}" has been accepted. Let us know when you're ready to complete MoMo payment or pickup.`;
+  }
+  return `Hello from GhanaMoto! Following up on your offer of ${amount} for "${title}" (status: ${status}).`;
+}
+
+function confirmBuyerOnWhatsApp(offerId) {
+  const offer = offers.find(o => String(o.id) === String(offerId));
+  if (!offer) return;
+  const listing = listings.find(x => String(x.id) === String(offer.listing_id));
+  let digits = extractPhoneDigits(offer.message);
+  if (!digits) {
+    const entered = prompt("No buyer phone found in the offer message. Enter buyer WhatsApp number (e.g. 0241234567 or 233241234567):");
+    if (!entered) return;
+    digits = extractPhoneDigits(entered);
+    if (!digits) {
+      alert("Please enter a valid phone number.");
+      return;
+    }
+  }
+  const text = encodeURIComponent(buildOfferConfirmationText(offer, listing));
+  window.open(`https://wa.me/${digits}?text=${text}`, "_blank", "noopener");
 }
 
 function openModal(html) {
@@ -448,11 +498,12 @@ function renderTab() {
       const listing = listings.find(x => String(x.id) === String(o.listing_id));
       const status = o.payment_status || "offer_only";
       const created = o.created_at ? new Date(o.created_at).toLocaleString() : "";
+      const hasPhone = Boolean(extractPhoneDigits(o.message));
       return `
         <div class="list-item">
           <div style="flex:1 1 260px">
             <strong>${listing ? listing.title : `Listing ${o.listing_id || ""}`}</strong>
-            <div class="meta">GH₵ ${Number(o.amount || 0).toLocaleString()} • ${created} • Ref: ${o.payment_reference || "—"}</div>
+            <div class="meta">GH₵ ${Number(o.amount || 0).toLocaleString()} • ${created}</div>
             ${o.message ? `<div class="meta">"${o.message}"</div>` : ""}
             <span class="status-pill ${status}">${status}</span>
           </div>
@@ -460,6 +511,9 @@ function renderTab() {
             <button class="btn btn-brand" onclick="setOfferStatus('${o.id}','accepted')">Accept</button>
             <button class="btn btn-accent" onclick="setOfferStatus('${o.id}','paid')">Mark Paid</button>
             <button class="btn btn-outline" onclick="setOfferStatus('${o.id}','declined')">Decline</button>
+            <button class="btn btn-brand" onclick="confirmBuyerOnWhatsApp('${o.id}')">
+              ${hasPhone ? "WhatsApp Buyer" : "WhatsApp (Add #)"}
+            </button>
           </div>
         </div>
       `;
