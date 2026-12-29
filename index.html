@@ -115,6 +115,8 @@
     .btn-accent { background: var(--accent); color: #111827; font-weight: 800; }
     .btn-brand { background: var(--brand); color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
 
     main { max-width: 1120px; margin: 0 auto; padding: 14px; }
 
@@ -327,7 +329,7 @@
       background: #fff;
       border-radius: 14px;
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 18px;
@@ -368,6 +370,32 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+    .status-pill {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .status-active, .status-paid { background: #dcfce7; color: #166534; }
+    .status-sold, .status-rejected { background: #fee2e2; color: #991b1b; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .stat-num { font-size: 1.25rem; font-weight: 800; color: var(--brand-dark); }
+    .stat-label { font-size: 0.72rem; color: var(--muted); }
     .preview-strip, .gallery-thumbs {
       display: flex;
       gap: 8px;
@@ -411,6 +439,7 @@
       <button class="btn btn-ghost" onclick="openDrawer('saved')">Saved (<span id="savedCount">0</span>)</button>
       <button class="btn btn-ghost" onclick="openDrawer('offers')">Offers (<span id="offersCount">0</span>)</button>
       <button class="btn btn-ghost" onclick="openDrawer('myads')">My Ads (<span id="myAdsCount">0</span>)</button>
+      <button class="btn btn-ghost" onclick="openAdmin()">Admin</button>
       <button class="btn btn-accent" onclick="openPostAd()">+ POST AD</button>
     </div>
   </div>
@@ -480,9 +509,13 @@ const STORAGE_BUCKET = "listing-photos";
 const MAX_PHOTOS = 6;
 const PAYSTACK_CHECKOUT_ENDPOINT = ""; // Optional: set Supabase Edge Function URL for in-site Paystack
 const WHATSAPP_SELLER_NUMBER = "15814047620";
+const ADMIN_PIN = "2026"; // Change this to your private seller PIN
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 let lastDbError = "";
+let adminUnlocked = false;
+let adminActiveTab = "listings";
+let adminRemoteOffers = [];
 
 const CATEGORIES = ["Motorcycles & Scooters", "Cars", "Trucks, Vans & Tricycles", "Spare Parts"];
 
@@ -571,6 +604,15 @@ function allListings() {
 function normalizeWhatsAppPhone(raw) {
   const digits = String(raw || "").replace(/\D/g, "");
   return digits || WHATSAPP_SELLER_NUMBER;
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function parseImageList(raw) {
@@ -673,7 +715,7 @@ function previewSelectedPhotos(input) {
     : `${chosen.length} photo${chosen.length > 1 ? "s" : ""} selected.`;
 
   strip.innerHTML = chosen.map(file =>
-    `<img class="preview-thumb" src="${URL.createObjectURL(file)}" alt="${file.name}" />`
+    `<img class="preview-thumb" src="${URL.createObjectURL(file)}" alt="${escapeHtml(file.name)}" />`
   ).join("");
 }
 
@@ -718,7 +760,7 @@ function showDbDiag() {
     <p class="meta">Paystack Endpoint: ${PAYSTACK_CHECKOUT_ENDPOINT || "Not configured (Offer-only mode active)"}</p>
     <p class="meta">Remote rows loaded: ${remoteListings.length}</p>
     <p class="meta">Visible (non-Pending): ${remoteListings.filter(x => x.status !== "Pending").length}</p>
-    ${lastDbError ? `<div class="safety-box"><strong>Error:</strong> ${lastDbError}</div>` : `<p>Connected cleanly.</p>`}
+    ${lastDbError ? `<div class="safety-box"><strong>Error:</strong> ${escapeHtml(lastDbError)}</div>` : `<p>Connected cleanly.</p>`}
     <div style="margin-top:12px;display:flex;gap:8px">
       <button class="btn btn-brand" onclick="closeModal();loadRemoteListings()">Retry Connection</button>
     </div>
@@ -747,9 +789,9 @@ function svgArtwork(item) {
   const images = getItemImages(item);
   const fallback = fallbackBikeSvg(item.brand || "GhanaMoto", item.color || "#149777");
   if (images.length) {
-    return `<img src="${images[0]}" alt="${item.title}" onerror="this.onerror=null;this.src='${fallback}'" style="width:100%;height:150px;object-fit:cover;display:block" />`;
+    return `<img src="${images[0]}" alt="${escapeHtml(item.title)}" onerror="this.onerror=null;this.src='${fallback}'" style="width:100%;height:150px;object-fit:cover;display:block" />`;
   }
-  return `<img src="${fallback}" alt="${item.title}" style="width:100%;height:150px;object-fit:cover;display:block" />`;
+  return `<img src="${fallback}" alt="${escapeHtml(item.title)}" style="width:100%;height:150px;object-fit:cover;display:block" />`;
 }
 
 function resetHome() {
@@ -873,14 +915,14 @@ function render() {
       <article class="card">
         <div class="card-media" onclick="openDetail('${item.id}')">
           ${svgArtwork(item)}
-          <span class="badge-tag ${badgeClass}">${badgeText}</span>
+          <span class="badge-tag ${badgeClass}">${escapeHtml(badgeText)}</span>
           ${imgs.length > 1 ? `<span class="photo-count-pill">1/${imgs.length} photos</span>` : ""}
           <button class="save-btn" onclick="event.stopPropagation();toggleSave('${item.id}')">${isSaved ? "♥" : "♡"}</button>
         </div>
         <div class="card-body">
           <div class="price">GH₵ ${item.price.toLocaleString()}</div>
-          <div class="title" onclick="openDetail('${item.id}')">${item.title}</div>
-          <div class="meta">${item.region} • ${item.mileage.toLocaleString()} km</div>
+          <div class="title" onclick="openDetail('${item.id}')">${escapeHtml(item.title)}</div>
+          <div class="meta">${escapeHtml(item.region)} • ${item.mileage.toLocaleString()} km</div>
           <div class="card-actions">
             <button class="btn btn-outline" onclick="openDetail('${item.id}')">Details</button>
             <button class="btn ${isComp ? "btn-brand" : "btn-outline"}" onclick="toggleCompare('${item.id}')">${isComp ? "Added" : "Compare"}</button>
@@ -963,7 +1005,7 @@ function openDetail(id) {
 
   const galleryHtml = images.length
     ? `
-      <img id="galleryHero" class="gallery-hero" src="${images[0]}" onerror="this.onerror=null;this.src='${fallback}'" alt="${item.title}" />
+      <img id="galleryHero" class="gallery-hero" src="${images[0]}" onerror="this.onerror=null;this.src='${fallback}'" alt="${escapeHtml(item.title)}" />
       ${images.length > 1 ? `
         <div class="gallery-thumbs">
           ${images.map((src, idx) =>
@@ -972,20 +1014,20 @@ function openDetail(id) {
         </div>
       ` : ""}
     `
-    : `<img id="galleryHero" class="gallery-hero" src="${fallback}" alt="${item.title}" />`;
+    : `<img id="galleryHero" class="gallery-hero" src="${fallback}" alt="${escapeHtml(item.title)}" />`;
 
   openModal(`
     <div class="modal-head">
-      <h2>${item.title}</h2>
+      <h2>${escapeHtml(item.title)}</h2>
       <button class="close-x" onclick="closeModal()">✕</button>
     </div>
     ${galleryHtml}
     <p class="price" style="margin:12px 0 4px">GH₵ ${item.price.toLocaleString()}</p>
-    <p class="meta">${item.region} • ${item.condition} • Seller: ${item.seller}</p>
+    <p class="meta">${escapeHtml(item.region)} • ${escapeHtml(item.condition)} • Seller: ${escapeHtml(item.seller)}</p>
     <div class="form-grid" style="margin-top:10px">
-      <div class="list-item"><strong>Engine</strong><span>${item.engine}</span></div>
+      <div class="list-item"><strong>Engine</strong><span>${escapeHtml(item.engine)}</span></div>
       <div class="list-item"><strong>Mileage</strong><span>${item.mileage.toLocaleString()} km</span></div>
-      <div class="list-item"><strong>Transmission</strong><span>${item.transmission}</span></div>
+      <div class="list-item"><strong>Transmission</strong><span>${escapeHtml(item.transmission)}</span></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <a class="btn btn-brand" href="https://wa.me/${sellerWaPhone}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp Seller</a>
@@ -1005,7 +1047,7 @@ function openOffer(id) {
 
   openModal(`
     <div class="modal-head">
-      <h2>Make Offer — ${item.title}</h2>
+      <h2>Make Offer — ${escapeHtml(item.title)}</h2>
       <button class="close-x" onclick="closeModal()">✕</button>
     </div>
 
@@ -1167,11 +1209,11 @@ function openCompare() {
     <div class="modal-head"><h2>Compare (${items.length})</h2><button class="close-x" onclick="closeModal()">✕</button></div>
     <div style="overflow-x:auto">
       <table class="compare-table">
-        <tr><th>Spec</th>${items.map(i => `<th>${i.title}</th>`).join("")}</tr>
+        <tr><th>Spec</th>${items.map(i => `<th>${escapeHtml(i.title)}</th>`).join("")}</tr>
         <tr><td>Price</td>${items.map(i => `<td>GH₵ ${i.price.toLocaleString()}</td>`).join("")}</tr>
-        <tr><td>Condition</td>${items.map(i => `<td>${i.condition}</td>`).join("")}</tr>
-        <tr><td>Region</td>${items.map(i => `<td>${i.region}</td>`).join("")}</tr>
-        <tr><td>Engine</td>${items.map(i => `<td>${i.engine}</td>`).join("")}</tr>
+        <tr><td>Condition</td>${items.map(i => `<td>${escapeHtml(i.condition)}</td>`).join("")}</tr>
+        <tr><td>Region</td>${items.map(i => `<td>${escapeHtml(i.region)}</td>`).join("")}</tr>
+        <tr><td>Engine</td>${items.map(i => `<td>${escapeHtml(i.engine)}</td>`).join("")}</tr>
         <tr><td>Mileage</td>${items.map(i => `<td>${i.mileage.toLocaleString()} km</td>`).join("")}</tr>
       </table>
     </div>
@@ -1283,6 +1325,224 @@ async function createAd(e) {
   render();
 }
 
+/* ==================== SELLER ADMIN PANEL ==================== */
+
+function openAdmin() {
+  if (!adminUnlocked) {
+    openModal(`
+      <div class="modal-head">
+        <h2>Seller Admin Login</h2>
+        <button class="close-x" onclick="closeModal()">✕</button>
+      </div>
+      <form onsubmit="unlockAdmin(event)">
+        <div class="field">
+          <label>Enter Seller PIN</label>
+          <input type="password" id="adminPinInput" placeholder="••••" autofocus required />
+        </div>
+        <p id="adminLoginErr" class="meta" style="color:#dc2626;margin:4px 0 10px;"></p>
+        <button class="btn btn-brand" type="submit">Unlock Admin Panel</button>
+      </form>
+      <div class="safety-box">
+        <strong>Tip:</strong> Change <code>ADMIN_PIN</code> in your <code>index.html</code> before sharing publicly, and enforce Supabase Auth/RLS for strict database protection.
+      </div>
+    `);
+    return;
+  }
+  renderAdminPanel();
+}
+
+function unlockAdmin(e) {
+  e.preventDefault();
+  const pin = document.getElementById("adminPinInput").value.trim();
+  if (pin !== ADMIN_PIN) {
+    document.getElementById("adminLoginErr").textContent = "Incorrect PIN.";
+    return;
+  }
+  adminUnlocked = true;
+  renderAdminPanel();
+}
+
+function lockAdmin() {
+  adminUnlocked = false;
+  closeModal();
+}
+
+async function fetchAdminOffers() {
+  try {
+    const rows = await restRequest("offers?select=*&order=created_at.desc");
+    adminRemoteOffers = Array.isArray(rows) ? rows : [];
+  } catch (err) {
+    console.warn("Could not fetch remote offers:", err);
+    adminRemoteOffers = [];
+  }
+}
+
+async function switchAdminTab(tab) {
+  adminActiveTab = tab;
+  if (tab === "offers") {
+    await fetchAdminOffers();
+  }
+  renderAdminPanel();
+}
+
+async function toggleListingStatus(id, isRemote) {
+  const item = allListings().find(x => x.id === id);
+  if (!item) return;
+  const nextStatus = item.status === "Sold" ? "Active" : "Sold";
+
+  if (isRemote) {
+    try {
+      await restRequest(`listings?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ status: nextStatus })
+      });
+    } catch (err) {
+      alert(`Could not update status in Supabase: ${err.message}`);
+      return;
+    }
+  }
+
+  item.status = nextStatus;
+  if (!isRemote) saveState();
+  render();
+  renderAdminPanel();
+}
+
+async function deleteListing(id, isRemote) {
+  const item = allListings().find(x => x.id === id);
+  if (!item) return;
+  if (!confirm(`Delete "${item.title}"? This cannot be undone.`)) return;
+
+  if (isRemote) {
+    try {
+      await restRequest(`listings?id=eq.${encodeURIComponent(id)}`, {
+        method: "DELETE"
+      });
+      remoteListings = remoteListings.filter(x => x.id !== id);
+    } catch (err) {
+      alert(`Could not delete in Supabase: ${err.message}`);
+      return;
+    }
+  } else {
+    state.userAds = state.userAds.filter(x => x.id !== id);
+    saveState();
+  }
+
+  render();
+  renderAdminPanel();
+}
+
+async function updateOfferStatus(offerId, newStatus) {
+  try {
+    await restRequest(`offers?id=eq.${encodeURIComponent(offerId)}`, {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ payment_status: newStatus })
+    });
+    const row = adminRemoteOffers.find(o => o.id === offerId);
+    if (row) row.payment_status = newStatus;
+    renderAdminPanel();
+  } catch (err) {
+    alert(`Could not update offer status: ${err.message}`);
+  }
+}
+
+function renderAdminPanel() {
+  const listings = allListings();
+  const activeCount = listings.filter(x => x.status !== "Sold").length;
+  const soldCount = listings.filter(x => x.status === "Sold").length;
+
+  let bodyHtml = "";
+  if (adminActiveTab === "listings") {
+    bodyHtml = listings.length
+      ? listings.map(item => `
+          <div class="list-item">
+            <div style="flex:1 1 200px">
+              <strong>${escapeHtml(item.title)}</strong>
+              <span class="status-pill ${item.status === "Sold" ? "status-sold" : "status-active"}" style="margin-left:6px">
+                ${escapeHtml(item.status)}
+              </span>
+              <div class="meta">GH₵ ${item.price.toLocaleString()} • ${escapeHtml(item.region)} • ${item.isRemote ? "Supabase DB" : "Local"}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-sm ${item.status === "Sold" ? "btn-brand" : "btn-accent"}" onclick="toggleListingStatus('${item.id}', ${!!item.isRemote})">
+                ${item.status === "Sold" ? "Mark Active" : "Mark Sold"}
+              </button>
+              <button class="btn btn-sm btn-danger" onclick="deleteListing('${item.id}', ${!!item.isRemote})">
+                Delete
+              </button>
+            </div>
+          </div>
+        `).join("")
+      : `<p class="meta">No listings found.</p>`;
+  } else {
+    bodyHtml = adminRemoteOffers.length
+      ? adminRemoteOffers.map(o => {
+          const listing = allListings().find(x => x.id === o.listing_id);
+          const listingTitle = listing ? listing.title : `Listing ${String(o.listing_id || "").slice(0, 8)}`;
+          const statusClass =
+            o.payment_status === "paid" ? "status-paid" :
+            o.payment_status === "rejected" ? "status-rejected" : "status-pending";
+          return `
+            <div class="list-item">
+              <div style="flex:1 1 220px">
+                <strong>${escapeHtml(listingTitle)}</strong>
+                <span class="status-pill ${statusClass}" style="margin-left:6px">
+                  ${escapeHtml(o.payment_status || "offer_only")}
+                </span>
+                <div class="meta">
+                  Offer: <strong>GH₵ ${Number(o.amount || 0).toLocaleString()}</strong> •
+                  Method: ${escapeHtml(o.payment_method || "offer_only")}
+                </div>
+                ${o.payment_reference ? `<div class="meta">Ref: ${escapeHtml(o.payment_reference)}</div>` : ""}
+                ${o.transaction_id ? `<div class="meta">Tx ID: ${escapeHtml(o.transaction_id)}</div>` : ""}
+                ${o.message ? `<div class="meta">Msg: "${escapeHtml(o.message)}"</div>` : ""}
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn btn-sm btn-brand" onclick="updateOfferStatus('${o.id}', 'paid')">Mark Paid</button>
+                <button class="btn btn-sm btn-outline" onclick="updateOfferStatus('${o.id}', 'pending_verification')">Pending</button>
+                <button class="btn btn-sm btn-danger" onclick="updateOfferStatus('${o.id}', 'rejected')">Reject</button>
+              </div>
+            </div>
+          `;
+        }).join("")
+      : `<p class="meta">No remote offers loaded from Supabase yet (or check RLS SELECT policy on <code>public.offers</code>).</p>`;
+  }
+
+  openModal(`
+    <div class="modal-head">
+      <h2>Seller Admin Panel</h2>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn btn-sm btn-outline" onclick="lockAdmin()">Lock</button>
+        <button class="close-x" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat-card"><div class="stat-num">${activeCount}</div><div class="stat-label">Active Bikes</div></div>
+      <div class="stat-card"><div class="stat-num">${soldCount}</div><div class="stat-label">Sold</div></div>
+      <div class="stat-card"><div class="stat-num">${adminRemoteOffers.length}</div><div class="stat-label">Remote Offers</div></div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn ${adminActiveTab === "listings" ? "btn-brand" : "btn-outline"}" onclick="switchAdminTab('listings')">
+        Manage Listings (${listings.length})
+      </button>
+      <button class="btn ${adminActiveTab === "offers" ? "btn-brand" : "btn-outline"}" onclick="switchAdminTab('offers')">
+        Incoming Offers
+      </button>
+      <button class="btn btn-outline" onclick="loadRemoteListings(); if(adminActiveTab==='offers') switchAdminTab('offers');">
+        Refresh
+      </button>
+    </div>
+
+    ${bodyHtml}
+  `);
+}
+
+/* ==================== DRAWERS ==================== */
+
 function openDrawer(tab) {
   if (tab === "saved") {
     const items = allListings().filter(x => state.saved.includes(x.id));
@@ -1290,7 +1550,7 @@ function openDrawer(tab) {
       <div class="modal-head"><h2>Saved Ads (${items.length})</h2><button class="close-x" onclick="closeModal()">✕</button></div>
       ${items.length ? items.map(i => `
         <div class="list-item">
-          <div><strong>${i.title}</strong><div class="meta">GH₵ ${i.price.toLocaleString()} • ${i.region}</div></div>
+          <div><strong>${escapeHtml(i.title)}</strong><div class="meta">GH₵ ${i.price.toLocaleString()} • ${escapeHtml(i.region)}</div></div>
           <button class="btn btn-outline" onclick="toggleSave('${i.id}');openDrawer('saved')">Remove</button>
         </div>
       `).join("") : `<p class="meta">No saved ads yet.</p>`}
@@ -1301,9 +1561,9 @@ function openDrawer(tab) {
       ${state.offers.length ? state.offers.map(o => `
         <div class="list-item">
           <div>
-            <strong>${o.title}</strong>
-            <div class="meta">Offer: GH₵ ${o.amount.toLocaleString()} • ${o.createdAt}</div>
-            <div class="meta">Ref: ${o.id} • Method: ${o.paymentMethod || "offer_only"} • Status: ${o.paymentStatus || "offer_only"}</div>
+            <strong>${escapeHtml(o.title)}</strong>
+            <div class="meta">Offer: GH₵ ${o.amount.toLocaleString()} • ${escapeHtml(o.createdAt)}</div>
+            <div class="meta">Ref: ${escapeHtml(o.id)} • Method: ${escapeHtml(o.paymentMethod || "offer_only")} • Status: ${escapeHtml(o.paymentStatus || "offer_only")}</div>
           </div>
         </div>
       `).join("") : `<p class="meta">No offers sent yet.</p>`}
@@ -1314,7 +1574,7 @@ function openDrawer(tab) {
       <div class="modal-head"><h2>Live & My Ads (${mine.length})</h2><button class="close-x" onclick="closeModal()">✕</button></div>
       ${mine.length ? mine.map(a => `
         <div class="list-item">
-          <div><strong>${a.title}</strong><div class="meta">GH₵ ${a.price.toLocaleString()} • ${a.status} • ${a.isRemote ? "Supabase DB" : "Local"}</div></div>
+          <div><strong>${escapeHtml(a.title)}</strong><div class="meta">GH₵ ${a.price.toLocaleString()} • ${escapeHtml(a.status)} • ${a.isRemote ? "Supabase DB" : "Local"}</div></div>
         </div>
       `).join("") : `<p class="meta">No custom ads yet. Click + POST AD.</p>`}
     `);
