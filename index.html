@@ -1062,7 +1062,7 @@ async function submitReport(e, id) {
       await restRequest("reports", {
         method: "POST",
         headers: { Prefer: "return=minimal" },
-        body: JSON.stringify([{ listing_id: id, reason }])
+        body: JSON.stringify({ listing_id: id, reason })
       });
     } catch (err) {
       console.warn("Supabase report insert failed:", err);
