@@ -356,6 +356,23 @@
       font-size: 0.82rem;
       margin-top: 12px;
     }
+    .telecel-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0c4a6e;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+    .telecel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
     .list-item {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -477,6 +494,8 @@ const SUPABASE_URL = "https://axijqioscswnygojbpmn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NFBKF7ritSSSJnRnUuwYHw_t97aMmBR";
 const STORAGE_BUCKET = "listing-photos";
 const MAX_PHOTOS = 6;
+const TELECEL_CASH_NUMBER = "0501101288";
+const TELECEL_CASH_NAME = "Joycelyn Obeng";
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 let lastDbError = "";
@@ -706,6 +725,7 @@ function showDbDiag() {
     <div class="modal-head"><h2>Supabase Status</h2><button class="close-x" onclick="closeModal()">✕</button></div>
     <p class="meta">Project: ${SUPABASE_URL}</p>
     <p class="meta">Bucket: ${STORAGE_BUCKET}</p>
+    <p class="meta">Telecel Cash: ${TELECEL_CASH_NUMBER} (${TELECEL_CASH_NAME})</p>
     <p class="meta">Remote rows loaded: ${remoteListings.length}</p>
     <p class="meta">Visible (non-Pending): ${remoteListings.filter(x => x.status !== "Pending").length}</p>
     ${lastDbError ? `<div class="safety-box"><strong>Error:</strong> ${lastDbError}</div>` : `<p>Connected cleanly.</p>`}
@@ -929,6 +949,22 @@ function selectGalleryPhoto(src, thumbEl) {
   if (thumbEl) thumbEl.classList.add("active");
 }
 
+function copyTelecelNumber(btnEl) {
+  const done = () => {
+    if (!btnEl) return;
+    const prev = btnEl.textContent;
+    btnEl.textContent = "Copied!";
+    setTimeout(() => { btnEl.textContent = prev; }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(TELECEL_CASH_NUMBER).then(done).catch(() => {
+      alert(`Telecel Cash Number: ${TELECEL_CASH_NUMBER}`);
+    });
+  } else {
+    alert(`Telecel Cash Number: ${TELECEL_CASH_NUMBER}`);
+  }
+}
+
 function openDetail(id) {
   const item = allListings().find(x => x.id === id);
   if (!item) return;
@@ -979,8 +1015,22 @@ function openOffer(id) {
   if (!item) return;
   openModal(`
     <div class="modal-head"><h2>Make Offer — ${item.title}</h2><button class="close-x" onclick="closeModal()">✕</button></div>
+    <div class="telecel-box">
+      <strong>Pay with Telecel Cash (Deposit / Offer)</strong>
+      <div class="telecel-row">
+        <div>
+          <div>Number: <strong>${TELECEL_CASH_NUMBER}</strong></div>
+          <div>Name: <strong>${TELECEL_CASH_NAME}</strong></div>
+        </div>
+        <button class="btn btn-outline" type="button" onclick="copyTelecelNumber(this)">Copy Number</button>
+      </div>
+      <div class="meta" style="margin-top:6px;color:#0369a1">
+        Send your offer on Telecel Cash first, then enter the Transaction ID below so we can verify it.
+      </div>
+    </div>
     <form onsubmit="submitOffer(event,'${id}')">
       <div class="field"><label>Your Offer (GH₵)</label><input type="number" id="offerAmt" value="${Math.round(item.price * 0.92)}" min="1" required /></div>
+      <div class="field"><label>Telecel Cash Transaction ID (optional if negotiating first)</label><input type="text" id="offerTxId" placeholder="e.g. TC-9843210" /></div>
       <div class="field"><label>Message</label><textarea id="offerMsg" rows="3" placeholder="Can I inspect this weekend?"></textarea></div>
       <p id="offerStatus" class="meta" style="margin:6px 0 10px;"></p>
       <button class="btn btn-brand" type="submit" id="offerSubmitBtn">Send Offer</button>
@@ -992,6 +1042,7 @@ async function submitOffer(e, id) {
   e.preventDefault();
   const item = allListings().find(x => x.id === id);
   const amount = Number(document.getElementById("offerAmt").value);
+  const txId = document.getElementById("offerTxId").value.trim() || null;
   const message = document.getElementById("offerMsg").value.trim() || null;
   const btn = document.getElementById("offerSubmitBtn");
   const statusEl = document.getElementById("offerStatus");
@@ -1006,12 +1057,22 @@ async function submitOffer(e, id) {
   btn.textContent = "Sending...";
   statusEl.textContent = "";
 
+  const paymentMethod = "telecel_cash";
+  const paymentStatus = txId ? "pending_verification" : "offer_only";
+
   if (item && item.isRemote) {
     try {
       await restRequest("offers", {
         method: "POST",
         headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ listing_id: id, amount, message })
+        body: JSON.stringify({
+          listing_id: id,
+          amount,
+          message,
+          payment_method: paymentMethod,
+          transaction_id: txId,
+          payment_status: paymentStatus
+        })
       });
     } catch (err) {
       console.error("Supabase offer insert failed:", err);
@@ -1029,11 +1090,16 @@ async function submitOffer(e, id) {
     title: item ? item.title : "Listing",
     amount,
     message: message || "",
+    paymentMethod,
+    transactionId: txId || "",
+    paymentStatus,
     createdAt: new Date().toLocaleString()
   });
   saveState();
   closeModal();
-  alert("Offer sent!");
+  alert(txId
+    ? "Offer & Telecel Cash Transaction ID submitted for verification!"
+    : "Offer sent! You can also pay anytime via Telecel Cash: 0501101288 (Joycelyn Obeng).");
 }
 
 function openReport(id) {
@@ -1214,7 +1280,11 @@ function openDrawer(tab) {
       <div class="modal-head"><h2>Offers Sent (${state.offers.length})</h2><button class="close-x" onclick="closeModal()">✕</button></div>
       ${state.offers.length ? state.offers.map(o => `
         <div class="list-item">
-          <div><strong>${o.title}</strong><div class="meta">Offer: GH₵ ${o.amount.toLocaleString()} • ${o.createdAt}</div></div>
+          <div>
+            <strong>${o.title}</strong>
+            <div class="meta">Offer: GH₵ ${o.amount.toLocaleString()} • ${o.createdAt}</div>
+            ${o.transactionId ? `<div class="meta">Telecel Cash Tx ID: ${o.transactionId} (${o.paymentStatus})</div>` : `<div class="meta">Status: Offer only</div>`}
+          </div>
         </div>
       `).join("") : `<p class="meta">No offers sent yet.</p>`}
     `);
